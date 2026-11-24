@@ -1,5 +1,6 @@
 let audioContext = null;
-let soundEnabled = true;
+const SOUND_STORAGE_KEY = 'mazeprog-game-sound-enabled';
+let soundEnabled = readSoundPreference();
 
 const soundPatterns = {
   select: { notes: [440], duration: 0.08, volume: 0.035 },
@@ -9,8 +10,19 @@ const soundPatterns = {
   incorrect: { notes: [260, 196], duration: 0.14, volume: 0.05 },
   countdown: { notes: [520], duration: 0.08, volume: 0.035 },
   timeout: { notes: [392, 330, 262], duration: 0.18, volume: 0.055 },
+  streak: { notes: [659, 784, 988], duration: 0.11, volume: 0.055 },
+  badge: { notes: [784, 988, 1175, 1568], duration: 0.14, volume: 0.06 },
   complete: { notes: [523, 659, 784, 1047], duration: 0.16, volume: 0.06 }
 };
+
+function readSoundPreference() {
+  try {
+    return localStorage.getItem(SOUND_STORAGE_KEY) !== 'false';
+  } catch (error) {
+    console.error('Unable to read game sound preference:', error);
+    return true;
+  }
+}
 
 export function isGameSoundEnabled() {
   return soundEnabled;
@@ -18,6 +30,11 @@ export function isGameSoundEnabled() {
 
 export function setGameSoundEnabled(enabled) {
   soundEnabled = Boolean(enabled);
+  try {
+    localStorage.setItem(SOUND_STORAGE_KEY, String(soundEnabled));
+  } catch (error) {
+    console.error('Unable to save game sound preference:', error);
+  }
 }
 
 export function playGameSound(type) {

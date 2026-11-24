@@ -2,6 +2,7 @@ import { database } from "./firebase-config.js";
 import { ref, onValue } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
 
 const currentUser = JSON.parse(localStorage.getItem('loggedInUser') || 'null');
+const currentUserId = localStorage.getItem('userId') || currentUser?.user_id || '';
 if (!currentUser || currentUser.role !== 'lecturer') {
   window.location.href = 'login.html';
 }
@@ -16,6 +17,8 @@ const metrics = document.getElementById('analyticsMetrics');
 const studentProgressBody = document.getElementById('studentProgressBody');
 const topicPerformanceBody = document.getElementById('topicPerformanceBody');
 const recommendations = document.getElementById('recommendations');
+const exportCsvBtn = document.getElementById('exportCsvBtn');
+const printReportBtn = document.getElementById('printReportBtn');
 
 let sessionsData = {};
 let progressData = {};
@@ -24,12 +27,15 @@ let misconceptionLogs = {};
 let questionBankData = {};
 let topicChart = null;
 let masteryPieChart = null;
+let currentFilteredRows = [];
 
 sessionFilter.addEventListener('change', renderAnalytics);
 studentFilter.addEventListener('change', renderAnalytics);
 [masteryFilter, classFilter, topicFilter, semesterFilter].forEach((filter) => {
   filter?.addEventListener('change', renderAnalytics);
 });
+exportCsvBtn?.addEventListener('click', exportSessionReportCsv);
+printReportBtn?.addEventListener('click', () => window.print());
 
 onValue(ref(database, 'GAME_SESSIONS'), (snapshot) => {
   sessionsData = snapshot.val() || {};
@@ -58,12 +64,12 @@ onValue(ref(database, 'QUESTIONS'), (snapshot) => {
 
 function getOwnedSessions() {
   const ownedSessions = new Map(Object.entries(sessionsData).filter(([, session]) =>
-    session && session.owner_id === currentUser.user_id && session.session_type !== 'whiteboard'
+    session && session.owner_id === currentUserId && session.session_type !== 'whiteboard'
   ));
 
   Object.entries(progressData).forEach(([studentId, studentProgress]) => {
     Object.entries(studentProgress.sessions || {}).forEach(([pin, progress]) => {
-      if (progress.owner_id !== currentUser.user_id) return;
+      if (progress.owner_id !== currentUserId) return;
       if (!ownedSessions.has(pin)) {
         ownedSessions.set(pin, {
           owner_id: progress.owner_id,
@@ -199,6 +205,7 @@ function renderAnalytics() {
         ))
       }
     }));
+  currentFilteredRows = filteredRows;
 
   // Render Charts based on session & student context
   renderMetrics(filteredRows, ownedSessions);
@@ -207,6 +214,72 @@ function renderAnalytics() {
   renderTopics(filteredRows);
   renderRecommendations(filteredRows);
   renderStudentProgress(filteredRows);
+}
+
+function exportSessionReportCsv() {
+  if (!currentFilteredRows.length) {
+    alert('There are no session rows to export for the selected filters.');
+    return;
+  }
+
+  const headers = [
+    'Student',
+    'Class',
+    'Semester',
+    'Session',
+    'Session PIN',
+    'Session Date',
+    'Score',
+    'Accuracy (%)',
+    'Completion Time (seconds)',
+    'Completed',
+    'Top Topic Misconceptions'
+  ];
+  const lines = [headers, ...currentFilteredRows.map((row) => {
+    const attempts = Number(row.progress.total_attempts) || 0;
+    const correct = Number(row.progress.correct_attempts) || 0;
+    const accuracy = attempts ? Math.round((correct / attempts) * 100) : '';
+    const misconceptions = Object.values(row.progress.topics || {})
+      .map((topic) => ({
+        topic: topic.topic || 'General',
+        wrong: Number(topic.wrong) || 0,
+        attempts: Number(topic.attempts) || 0
+      }))
+      .filter((topic) => topic.wrong > 0)
+      .sort((left, right) => right.wrong - left.wrong || left.topic.localeCompare(right.topic))
+      .slice(0, 3)
+      .map((topic) => `${topic.topic} (${topic.wrong}/${topic.attempts} incorrect)`)
+      .join('; ');
+    return [
+      row.name,
+      row.className,
+      row.semester,
+      row.title,
+      row.pin,
+      formatDate(row.sessionDate),
+      row.score,
+      accuracy,
+      Number(row.progress.time_taken) || 0,
+      row.progress.is_completed ? 'Yes' : 'No',
+      misconceptions
+    ];
+  })];
+  const csv = `\uFEFF${lines.map((line) => line.map(escapeCsvCell).join(',')).join('\r\n')}`;
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const download = document.createElement('a');
+  download.href = url;
+  download.download = `mazeprog-session-report-${new Date().toISOString().slice(0, 10)}.csv`;
+  document.body.appendChild(download);
+  download.click();
+  download.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function escapeCsvCell(value) {
+  let text = String(value ?? '');
+  if (/^[\s]*[=+\-@]/.test(text)) text = `'${text}`;
+  return `"${text.replace(/"/g, '""')}"`;
 }
 
 function renderMetrics(rows, sessions) {

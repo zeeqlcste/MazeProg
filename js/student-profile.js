@@ -1,5 +1,6 @@
 import { database } from "./firebase-config.js";
-import { ref, get, update, child } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+import { ref, get, update, child, remove } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+import { BADGES, BADGE_TIERS } from "./badge-system.js";
 
 // 1. SEMAK LOG MASUK PELAJAR
 const userString = localStorage.getItem('loggedInUser');
@@ -9,7 +10,7 @@ if (!userString) {
 }
 
 const currentUser = JSON.parse(userString);
-const userId = currentUser.user_id || currentUser.uid || currentUser.id;
+const userId = localStorage.getItem('userId') || currentUser.user_id || currentUser.uid || currentUser.id;
 
 console.log("Logged in User ID:", userId);
 
@@ -27,6 +28,7 @@ const semesterInput = document.getElementById('semesterInput');
 
 const profileForm = document.getElementById('profileForm');
 const logoutBtn = document.getElementById('logoutBtn');
+const badgeGallery = document.getElementById('badgeGallery');
 
 let selectedBase64Image = "";
 
@@ -71,6 +73,81 @@ async function fetchAndPopulateProfile() {
 
 // Jalankan pengambilan data sebaik sahaja skrin sedia
 fetchAndPopulateProfile();
+loadBadgeGallery();
+
+async function loadBadgeGallery() {
+  if (!badgeGallery) return;
+  try {
+    const snapshot = await get(ref(database, `PLAYER_PROGRESS/${userId}`));
+    const progress = snapshot.val() || {};
+    const badgeProgress = progress.badges || {};
+    const selected = new Set(Array.isArray(progress.showcase_badges) ? progress.showcase_badges : []);
+    badgeGallery.replaceChildren();
+
+    BADGES.forEach((badge) => {
+      const state = badgeProgress[badge.id] || { current: 0, tier_index: -1, unlocked: false };
+      const tier = BADGE_TIERS[Number(state.tier_index)];
+      const card = document.createElement('label');
+      card.className = `badge-gallery-card${tier ? ` tier-${tier.id}` : ' is-locked'}`;
+      const emblem = document.createElement('span');
+      emblem.className = 'badge-emblem';
+      emblem.textContent = tier?.symbol || '🔒';
+      const copy = document.createElement('span');
+      copy.className = 'badge-gallery-copy';
+      const title = document.createElement('strong');
+      title.textContent = `${badge.name}${tier ? ` · ${tier.name}` : ''}`;
+      const detail = document.createElement('small');
+      const nextThreshold = badge.thresholds[Number(state.tier_index) + 1];
+      detail.textContent = tier
+        ? `${badge.category} · ${state.current} ${badge.unit}${nextThreshold ? ` · Next: ${nextThreshold}` : ' · Max tier'}`
+        : `${badge.category} · ${state.current}/${badge.thresholds[0]} ${badge.unit}`;
+      copy.append(title, detail);
+      card.append(emblem, copy);
+
+      const equip = document.createElement('input');
+      equip.type = 'checkbox';
+      equip.className = 'badge-equip';
+      equip.checked = selected.has(badge.id);
+      equip.disabled = !state.unlocked;
+      equip.setAttribute('aria-label', `Show ${badge.name} in session rooms`);
+      equip.addEventListener('change', async () => {
+        const nextSelection = new Set(selected);
+        if (equip.checked) {
+          if (nextSelection.size >= 3) {
+            equip.checked = false;
+            alert('You can showcase up to three badges.');
+            return;
+          }
+          nextSelection.add(badge.id);
+        } else {
+          nextSelection.delete(badge.id);
+        }
+
+        equip.disabled = true;
+        try {
+          const showcaseRef = ref(database, `PLAYER_PROGRESS/${userId}/showcase_badges`);
+          if (nextSelection.size) await update(ref(database, `PLAYER_PROGRESS/${userId}`), {
+            showcase_badges: [...nextSelection]
+          });
+          else await remove(showcaseRef);
+          selected.clear();
+          nextSelection.forEach((badgeId) => selected.add(badgeId));
+        } catch (error) {
+          equip.checked = selected.has(badge.id);
+          console.error('Unable to save badge showcase selection:', error);
+          alert(`Could not save your badge selection: ${error.message}`);
+        } finally {
+          equip.disabled = !state.unlocked;
+        }
+      });
+      card.appendChild(equip);
+      badgeGallery.appendChild(card);
+    });
+  } catch (error) {
+    console.error('Unable to load badge gallery:', error);
+    badgeGallery.textContent = 'Your badge gallery could not be loaded.';
+  }
+}
 
 // 3. LOGIK GAMBAR DRAG & DROP / CLICK
 if (avatarDropZone) {
@@ -161,6 +238,7 @@ if (logoutBtn) {
   logoutBtn.onclick = () => {
     if (confirm("Are you sure you want to log out?")) {
       localStorage.removeItem('loggedInUser');
+      localStorage.removeItem('userId');
       window.location.href = 'login.html';
     }
   };

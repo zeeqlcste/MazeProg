@@ -17,10 +17,69 @@
     .sound-toggle { border: 1px solid #374151; border-radius: 8px; padding: 7px 10px; background: #1f2937; color: #e5e7eb; cursor: pointer; font-size: 12px; font-weight: 700; transition: background 0.2s, border-color 0.2s; }
     .sound-toggle:hover, .sound-toggle:focus-visible { background: #374151; border-color: #60a5fa; outline: none; }
     .mission-progress { margin: 0 0 18px; padding: 12px 14px; border: 1px solid #263449; border-radius: 10px; background: rgba(15, 23, 42, 0.72); }
-    .mission-progress-heading { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 8px; color: #cbd5e1; font-size: 12px; }
-    .mission-progress-heading strong { color: #fff; font-variant-numeric: tabular-nums; }
+    .mission-progress-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; color: #cbd5e1; font-size: 12px; }
+    .mission-progress-values { display: flex; gap: 12px; color: #bae6fd; font-variant-numeric: tabular-nums; }
+    .mission-progress-values strong { color: #fff; }
     .mission-progress-track { height: 8px; overflow: hidden; border-radius: 99px; background: #1e293b; }
     .mission-progress-fill { width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #38bdf8, #a78bfa); transition: width 0.45s ease; }
+    .live-ranking { position: fixed; z-index: 70; inset: 0; display: grid; place-items: center; padding: 18px; background: rgba(2, 6, 23, .78); backdrop-filter: blur(7px); }
+    .live-ranking[hidden], .live-podium[hidden] { display: none; }
+    .live-ranking-card { width: min(580px, 100%); max-height: min(760px, calc(100vh - 36px)); overflow-y: auto; padding: 22px; border: 1px solid rgba(125, 211, 252, .38); border-radius: 18px; background: linear-gradient(145deg, #172033, #0b1222 72%); box-shadow: 0 28px 90px rgba(0, 0, 0, .56), 0 0 35px rgba(56, 189, 248, .12); animation: leaderboard-pop .32s cubic-bezier(.2,.8,.2,1) both; }
+    .live-ranking-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+    .live-ranking-title { display: flex; align-items: center; gap: 8px; color: #f8fafc; font-size: 13px; font-weight: 800; }
+    .live-ranking-message { margin: 0 0 13px; color: #94a3b8; font-size: 12px; line-height: 1.5; }
+    .live-indicator { display: inline-flex; align-items: center; gap: 6px; color: #6ee7b7; font-size: 10px; font-weight: 800; text-transform: uppercase; }
+    .live-indicator::before { width: 7px; height: 7px; border-radius: 50%; background: #34d399; box-shadow: 0 0 10px rgba(52, 211, 153, .8); content: ""; animation: live-pulse 1.4s ease-in-out infinite; }
+    .live-ranking-list { display: grid; gap: 7px; max-height: min(390px, 48vh); overflow-y: auto; padding: 2px; }
+    .live-rank-row { display: grid; grid-template-columns: 38px 38px minmax(0, 1fr) auto auto; align-items: center; gap: 10px; min-height: 54px; padding: 7px 10px; border: 1px solid #263449; border-radius: 10px; background: rgba(15, 23, 42, .78); }
+    .live-rank-row.is-me { border-color: rgba(56, 189, 248, .72); background: rgba(14, 165, 233, .12); }
+    .live-rank-number { color: #cbd5e1; font-size: 15px; font-weight: 900; text-align: center; }
+    .live-rank-avatar { width: 36px; height: 36px; border: 1px solid #475569; border-radius: 50%; background: #1e293b; object-fit: cover; }
+    .live-rank-name { overflow: hidden; color: #e2e8f0; font-size: 13px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+    .live-rank-row.is-me .live-rank-name { color: #bae6fd; }
+    .live-rank-score { color: #fcd34d; font-size: 11px; font-weight: 800; white-space: nowrap; }
+    .rank-movement { min-width: 39px; color: #94a3b8; font-size: 10px; font-weight: 800; text-align: right; white-space: nowrap; }
+    .rank-movement.is-up { color: #6ee7b7; }
+    .rank-movement.is-down { color: #fca5a5; }
+    .live-ranking-empty { padding: 12px; color: #94a3b8; font-size: 12px; text-align: center; }
+    .live-podium { margin-top: 12px; padding: 14px 10px 4px; border-top: 1px solid #334155; }
+    .live-podium h2 { margin: 0 0 12px; color: #fde68a; font-size: 16px; text-align: center; }
+    .live-podium-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: 8px; }
+    .live-podium-card { display: grid; justify-items: center; gap: 6px; min-width: 0; padding: 11px 6px; border: 1px solid #475569; border-radius: 12px 12px 7px 7px; background: linear-gradient(180deg, #1e293b, #0f172a); text-align: center; animation: podium-rise .65s cubic-bezier(.2,.8,.2,1) both; }
+    .live-podium-card.place-1 { min-height: 150px; border-color: #fbbf24; box-shadow: 0 0 20px rgba(251, 191, 36, .2); }
+    .live-podium-card.place-2 { min-height: 125px; border-color: #cbd5e1; animation-delay: .12s; }
+    .live-podium-card.place-3 { min-height: 108px; border-color: #b7794b; animation-delay: .24s; }
+    .live-podium-avatar { width: 46px; height: 46px; border: 2px solid #64748b; border-radius: 50%; background: #1e293b; object-fit: cover; }
+    .live-podium-card.place-1 .live-podium-avatar { border-color: #fbbf24; }
+    .live-podium-card.place-2 .live-podium-avatar { border-color: #cbd5e1; }
+    .live-podium-card.place-3 .live-podium-avatar { border-color: #b7794b; }
+    .live-podium-place { color: #fcd34d; font-size: 11px; font-weight: 900; }
+    .live-podium-card.place-2 .live-podium-place { color: #e2e8f0; }
+    .live-podium-card.place-3 .live-podium-place { color: #d6a77a; }
+    .live-podium-name { width: 100%; overflow: hidden; color: #f8fafc; font-size: 11px; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
+    .live-podium-score { color: #cbd5e1; font-size: 10px; }
+    .live-podium-empty { color: #94a3b8; font-size: 12px; text-align: center; }
+    .leaderboard-popup-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; padding-top: 13px; border-top: 1px solid #263449; }
+    .leaderboard-countdown { color: #94a3b8; font-size: 11px; }
+    .leaderboard-continue { min-height: 40px; padding: 9px 14px; border: 1px solid rgba(56, 189, 248, .5); border-radius: 9px; background: linear-gradient(100deg, #0284c7, #2563eb); color: #fff; font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; transition: transform .18s ease, box-shadow .18s ease; }
+    .leaderboard-continue:hover { transform: translateY(-1px); box-shadow: 0 8px 20px rgba(37, 99, 235, .3); }
+    .leaderboard-continue:focus-visible { outline: 2px solid #bae6fd; outline-offset: 3px; }
+    .badge-toast { position: fixed; z-index: 60; top: 18px; right: 18px; width: min(390px, calc(100vw - 36px)); padding: 14px 18px; border: 1px solid #fbbf24; border-radius: 12px; background: linear-gradient(135deg, #422006, #1f2937); color: #fef3c7; font-weight: 800; box-shadow: 0 16px 38px rgba(0,0,0,.45); opacity: 0; transform: translateX(24px); transition: opacity .25s ease, transform .25s ease; }
+    .badge-toast.is-visible { opacity: 1; transform: translateX(0); }
+    .floating-score { position: fixed; z-index: 30; pointer-events: none; color: #6ee7b7; font-size: 20px; font-weight: 900; text-shadow: 0 2px 12px rgba(0,0,0,.8); animation: score-float 1s ease-out both; }
+    .confetti-canvas { position: fixed; z-index: 40; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    .game-summary { display: grid; gap: 14px; padding: 24px; border: 1px solid #334155; border-radius: 12px; background: #0f172a; }
+    .game-summary h1 { color: #6ee7b7; text-align: center; }
+    .game-summary-score { color: #bae6fd; font-size: 21px; font-weight: 800; text-align: center; }
+    .game-summary-meta { color: #94a3b8; font-size: 13px; text-align: center; }
+    .mistake-review { display: grid; gap: 10px; }
+    .mistake-review h2 { font-size: 17px; }
+    .mistake-review-card { display: grid; gap: 10px; padding: 12px; border: 1px solid #475569; border-radius: 8px; background: #111827; }
+    .mistake-review-answers { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .mistake-review-answers p { min-width: 0; padding: 10px; border-radius: 6px; background: #1e293b; color: #cbd5e1; overflow-wrap: anywhere; }
+    .retry-missed-button { justify-self: center; }
+    .recovery-success { color: #6ee7b7; font-weight: 700; text-align: center; }
+    .bug-wrong-line-flash { animation: bug-shake .36s ease, bug-flash .36s ease; }
 
     .q-title { font-size: 20px; font-weight: 700; color: #f3f4f6; margin-bottom: 16px; }
     .q-code { background: #030712; padding: 16px; border-radius: 8px; border: 1px solid #1f2937; font-family: monospace; color: #38bdf8; margin-bottom: 20px; white-space: pre-wrap; font-size: 14px; }
@@ -74,6 +133,12 @@
     .timer-warning { color: #fca5a5 !important; animation: timer-pulse 0.8s ease-in-out infinite alternate; }
     @keyframes feedback-in { from { opacity: 0; transform: translate(-50%, -12px) scale(0.96); } to { opacity: 1; transform: translate(-50%, 0) scale(1); } }
     @keyframes timer-pulse { to { opacity: 0.58; } }
+    @keyframes score-float { from { opacity: 0; transform: translate(-50%, 10px) scale(.8); } 20% { opacity: 1; } to { opacity: 0; transform: translate(-50%, -52px) scale(1.05); } }
+    @keyframes live-pulse { 50% { opacity: .35; transform: scale(.78); } }
+    @keyframes leaderboard-pop { from { opacity: 0; transform: translateY(14px) scale(.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    @keyframes podium-rise { from { opacity: 0; transform: translateY(28px) scale(.94); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    @keyframes bug-shake { 20%, 60% { transform: translateX(-5px); } 40%, 80% { transform: translateX(5px); } }
+    @keyframes bug-flash { 50% { outline: 2px solid rgba(248, 113, 113, .9); box-shadow: 0 0 20px rgba(239, 68, 68, .45); } }
     @media (max-width: 600px) {
       body { align-items: flex-start; padding: 12px; }
       .game-card { padding: 20px 16px; }
@@ -82,6 +147,16 @@
       .score-badge { padding: 6px 10px; font-size: 15px; }
       .mcq-options-grid { grid-template-columns: 1fr; }
       .mission-progress-heading { font-size: 11px; }
+      .mission-progress-values { gap: 7px; font-size: 10px; }
+      .mistake-review-answers { grid-template-columns: 1fr; }
+      .live-ranking { padding: 10px; }
+      .live-ranking-card { padding: 16px 13px; }
+      .live-rank-row { grid-template-columns: 29px 30px minmax(0, 1fr) auto; gap: 6px; padding-inline: 6px; }
+      .live-rank-avatar { width: 29px; height: 29px; }
+      .rank-movement { display: none; }
+      .live-podium-grid { gap: 5px; }
+      .live-podium-card { padding-inline: 4px; }
+      .live-podium-avatar { width: 38px; height: 38px; }
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
@@ -103,11 +178,33 @@
 
     <section class="mission-progress" aria-label="Mission progress">
       <div class="mission-progress-heading">
-        <span>MISSION PROGRESS</span>
-        <strong id="missionProgressText">0 / 0 questions complete</strong>
+        <span>SESSION PROGRESS</span>
+        <div class="mission-progress-values">
+          <strong id="missionProgressText">Progress: 0 / 0</strong>
+          <span id="missionProgressPercent">0% Completed</span>
+          <span id="missionRemainingPercent">100% left</span>
+        </div>
       </div>
       <div class="mission-progress-track" role="progressbar" aria-label="Questions completed" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0">
         <div id="missionProgressBar" class="mission-progress-fill"></div>
+      </div>
+    </section>
+
+    <section id="liveRankingPanel" class="live-ranking" aria-labelledby="liveRankingTitle" aria-live="polite" role="dialog" aria-modal="true" tabindex="-1" hidden>
+      <div class="live-ranking-card">
+        <div class="live-ranking-header">
+          <h2 id="liveRankingTitle" class="live-ranking-title">🏁 Live class position</h2>
+          <span id="liveRankingIndicator" class="live-indicator">Updating</span>
+        </div>
+        <p id="liveRankingMessage" class="live-ranking-message">Your answer is in! Positions update live as your classmates answer.</p>
+        <div id="liveRankingList" class="live-ranking-list">
+          <p class="live-ranking-empty">Loading student positions...</p>
+        </div>
+        <section id="livePodium" class="live-podium" aria-label="Final class podium" hidden></section>
+        <div class="leaderboard-popup-footer">
+          <span id="leaderboardCountdown" class="leaderboard-countdown" role="status">Next question in 5 seconds</span>
+          <button id="leaderboardContinueBtn" class="leaderboard-continue" type="button">Continue</button>
+        </div>
       </div>
     </section>
 
@@ -121,7 +218,7 @@
       </div>
     </div>
 
-    <div id="questionTitle" class="q-title">Loading Question...</div>
+    <div id="questionTitle" class="q-title" tabindex="-1">Loading Question...</div>
     <div id="questionCodeBlock" class="q-code" style="display: none;"></div>
 
     <!-- Container tempat mechanism di-render -->

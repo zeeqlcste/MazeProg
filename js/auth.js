@@ -1,4 +1,4 @@
-import { auth, database } from "./firebase-config.js";
+import { database } from "./firebase-config.js";
 import { ref, get, set, child } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
 
 // 1. TUKAR TAMPILAN FIELD STUDENT / LECTURER (REGISTER)
@@ -81,16 +81,20 @@ if (loginForm) {
       if (snapshot.exists()) {
         const users = snapshot.val();
         let authenticatedUser = null;
+        let authenticatedUserId = null;
 
         Object.keys(users).forEach(key => {
           if (users[key].email === inputEmail && users[key].password === inputPassword) {
             authenticatedUser = users[key];
+            authenticatedUserId = key;
           }
         });
 
         if (authenticatedUser) {
           // SIMPAN SESI KE LOCALSTORAGE SINI
+          const userId = authenticatedUser.user_id || authenticatedUserId;
           localStorage.setItem('loggedInUser', JSON.stringify(authenticatedUser));
+          localStorage.setItem('userId', userId);
 
           alert('Log masuk berjaya!');
           if (authenticatedUser.role === 'lecturer') {

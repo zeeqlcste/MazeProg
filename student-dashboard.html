@@ -42,6 +42,16 @@
     .student-summary-card { min-height: 106px; padding: 17px; border: 1px solid #334155; border-radius: 12px; background: linear-gradient(145deg, rgba(30, 41, 59, .94), rgba(17, 24, 39, .9)); }
     .student-summary-card span { display: block; color: #94a3b8; font-size: 12px; }
     .student-summary-card strong { display: block; margin-top: 7px; color: #f8fafc; font-size: 25px; }
+    .class-leaderboard { margin: 24px 0; }
+    .class-leaderboard h2 { margin: 0 0 5px; font-size: 19px; }
+    .class-leaderboard > p { margin: 0 0 12px; color: #94a3b8; font-size: 13px; }
+    .class-leaderboard-wrap { overflow-x: auto; border: 1px solid #334155; border-radius: 10px; }
+    .class-leaderboard table { width: 100%; min-width: 520px; border-collapse: collapse; text-align: left; }
+    .class-leaderboard th, .class-leaderboard td { padding: 11px 14px; border-bottom: 1px solid #334155; }
+    .class-leaderboard th { color: #94a3b8; font-size: 11px; text-transform: uppercase; }
+    .class-leaderboard td { color: #e2e8f0; font-size: 13px; }
+    .class-leaderboard tr.is-current-user { background: rgba(56, 189, 248, .1); }
+    .class-leaderboard .rank-cell { font-weight: 800; }
     .student-actions { margin-bottom: 24px; }
     .student-actions .dash-card { scroll-margin-top: 24px; }
     .student-actions .dash-card p { min-height: 42px; color: #cbd5e1; line-height: 1.55; }
@@ -119,6 +129,17 @@
       <div class="student-summary-card"><span>Overall accuracy</span><strong id="averageAccuracy">—</strong></div>
     </section>
 
+    <section class="class-leaderboard" aria-labelledby="classLeaderboardTitle">
+      <h2 id="classLeaderboardTitle">Class leaderboard</h2>
+      <p>Live rankings by total XP, with highest streak and badges as tie-breakers.</p>
+      <div class="class-leaderboard-wrap">
+        <table>
+          <thead><tr><th>Rank</th><th>Student</th><th>Total XP</th><th>Best streak</th><th>Badges</th></tr></thead>
+          <tbody id="classLeaderboardBody"><tr><td colspan="5">Loading class rankings...</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
     <div class="card-grid student-actions">
       <div class="dash-card" id="join-class">
         <h3>Join a class session</h3>
@@ -132,6 +153,12 @@
         <h3>Learn C++ step by step</h3>
         <p>Explore a guided course on syntax, data types, operators, and control structures. Learn one concept at a time with examples and quick checks.</p>
         <a class="btn btn-outline" href="student-learn.html" style="width: 100%; text-align:center;">Continue learning</a>
+      </div>
+
+      <div class="dash-card">
+        <h3>Explore your badges</h3>
+        <p>See what you have earned, check your progress, and find out exactly how to unlock every badge tier.</p>
+        <a class="btn btn-outline" href="student-badges.html" style="width: 100%; text-align:center;">Open badge collection</a>
       </div>
     </div>
 

@@ -1,5 +1,6 @@
 import { database } from "./firebase-config.js";
 import { ref, onValue, update } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+import { getBadgeById, BADGE_TIERS } from "./badge-system.js";
 
 // Get PIN from URL Parameter (e.g. lecturer-session-room.html?pin=123456)
 const urlParams = new URLSearchParams(window.location.search);
@@ -34,11 +35,14 @@ let draggedIndex = null; // Menyimpan indeks item yang sedang di-drag
 let isCustomized = false; // Elak overwrite jika lecturer dah delete/reorder soalan
 let gameStarted = false; // Kenapa game dah mula (status IN_GAME / IN_PROGRESS)
 let currentPlayers = null; // Salinan data pemain terkini supaya leaderboard boleh render sekali tukar view
+const previousPlayerRanks = new Map();
+let finalPodiumSignature = '';
 
 // DOM Elements - Leaderboard
 const leaderboardPanel = document.getElementById('leaderboardPanel');
 const leaderboardBody = document.getElementById('leaderboardBody');
 const leaderboardSummary = document.getElementById('leaderboardSummary');
+const podiumPanel = document.getElementById('podiumPanel');
 const lobbyGrid = document.getElementById('lobbyGrid');
 const bannerHint = document.getElementById('bannerHint');
 
@@ -94,7 +98,7 @@ onValue(sessionRef, (snapshot) => {
 // Leaderboard helpers
 // ==========================================
 function isInGameStatus(status) {
-  return status === 'IN_GAME' || status === 'IN_PROGRESS';
+  return status === 'IN_GAME' || status === 'IN_PROGRESS' || status === 'ENDED';
 }
 
 function toggleGameView(inGame) {
@@ -104,7 +108,7 @@ function toggleGameView(inGame) {
 
   if (startGameBtn) {
     if (inGame) {
-      startGameBtn.textContent = '🟢 Game in Progress';
+      startGameBtn.textContent = currentSessionData.status === 'ENDED' ? '✅ Session Complete' : '🟢 Game in Progress';
       startGameBtn.disabled = true;
     } else {
       startGameBtn.textContent = '🚀 START GAME NOW';
@@ -162,6 +166,12 @@ function currentQuestionNum(p) {
 
 function renderLeaderboard(players) {
   if (!leaderboardBody) return;
+  const previousPositions = new Map(
+    [...leaderboardBody.querySelectorAll('tr[data-player-id]')].map((row) => [
+      row.dataset.playerId,
+      row.getBoundingClientRect().top
+    ])
+  );
   leaderboardBody.innerHTML = '';
 
   const pKeys = players ? Object.keys(players) : [];
@@ -191,7 +201,7 @@ function renderLeaderboard(players) {
   }
 
   if (pKeys.length === 0) {
-    leaderboardBody.innerHTML = '<tr><td class="lb-empty" colspan="8">No students joined yet.</td></tr>';
+    leaderboardBody.innerHTML = '<tr><td class="lb-empty" colspan="9">No students joined yet.</td></tr>';
     return;
   }
 
@@ -213,7 +223,12 @@ function renderLeaderboard(players) {
       accuracy,
       streak,
       status,
+      profilePicture: p.profile_picture || '',
+      showcaseBadges: Array.isArray(p.showcase_badges) ? p.showcase_badges : [],
+      badgeProgress: p.badge_progress || {},
       qText: currentQuestionNum(p),
+      questionIndex: Number(progress.current_question_index) || 0,
+      totalQuestions: Number(progress.total_questions || activeQuestionList.length) || 0,
       time_taken: Number(progress.time_taken || 0)
     };
   });
@@ -222,15 +237,28 @@ function renderLeaderboard(players) {
   rows.sort((a, b) => {
     if (b.score !== a.score) return b.score - a.score;
     if (b.correct !== a.correct) return b.correct - a.correct;
-    return a.time_taken - b.time_taken;
+    if (a.time_taken !== b.time_taken) return a.time_taken - b.time_taken;
+    return a.name.localeCompare(b.name);
   });
 
+  renderPodium(rows);
   const rankEmoji = ['🥇', '🥈', '🥉'];
 
   rows.forEach((row, idx) => {
     const tr = document.createElement('tr');
+    tr.dataset.playerId = row.key;
     const isTop = idx < 3;
     if (isTop) tr.classList.add('lb-row-top');
+    const rank = idx + 1;
+    const previousRank = previousPlayerRanks.get(row.key);
+    const movement = previousRank === undefined
+      ? { text: 'NEW', className: 'is-new' }
+      : previousRank > rank
+        ? { text: `▲ ${previousRank - rank} place${previousRank - rank === 1 ? '' : 's'}`, className: 'is-up' }
+        : previousRank < rank
+          ? { text: `▼ ${rank - previousRank} place${rank - previousRank === 1 ? '' : 's'}`, className: 'is-down' }
+          : { text: '—', className: '' };
+    previousPlayerRanks.set(row.key, rank);
 
     const statusClass =
       row.status === 'finished' ? 'lb-status-finished' :
@@ -238,22 +266,54 @@ function renderLeaderboard(players) {
       row.status === 'idle' ? 'lb-status-idle' : 'lb-status-waiting';
 
     const qProgress = row.qText;
+    const questionPercent = row.totalQuestions
+      ? Math.min(100, Math.round((row.questionIndex / row.totalQuestions) * 100))
+      : 0;
 
     tr.innerHTML = `
       <td class="lb-rank">${isTop ? rankEmoji[idx] : idx + 1}</td>
-      <td><span style="font-weight: 600;">${escapeHtml(row.name)}</span></td>
+      <td></td>
       <td><span class="lb-score">${row.score}</span></td>
       <td>${escapeHtml(qProgress)}</td>
       <td>
-        <div class="lb-bar"><div style="width: 0%;"></div></div>
-        <span class="lb-sub">${qProgress}</span>
+        <div class="lb-bar"><div style="width: ${questionPercent}%;"></div></div>
+        <span class="lb-sub">${questionPercent}% complete</span>
       </td>
       <td>${row.accuracy}%</td>
       <td>${row.streak} <span class="lb-sub">🔥</span></td>
+      <td class="lb-movement ${movement.className}">${movement.text}</td>
       <td><span class="${statusClass}">${escapeHtml(row.status.charAt(0).toUpperCase() + row.status.slice(1))}</span></td>
     `;
+    const nameCell = tr.children[1];
+    const identity = document.createElement('span');
+    identity.className = 'player-identity';
+    const avatar = document.createElement('img');
+    avatar.className = 'lb-avatar';
+    avatar.alt = '';
+    avatar.src = /^(https:|data:image\/)/i.test(row.profilePicture) ? row.profilePicture : 'assets/mazeprog-logo.png';
+    const playerName = document.createElement('span');
+    playerName.className = 'player-name';
+    playerName.style.fontWeight = '600';
+    playerName.textContent = row.name;
+    identity.append(avatar, playerName);
+    nameCell.appendChild(identity);
+    appendEquippedBadges(nameCell, row.showcaseBadges, row.badgeProgress);
     leaderboardBody.appendChild(tr);
   });
+
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    leaderboardBody.querySelectorAll('tr[data-player-id]').forEach((row) => {
+      const previousTop = previousPositions.get(row.dataset.playerId);
+      if (previousTop === undefined || typeof row.animate !== 'function') return;
+      const offset = previousTop - row.getBoundingClientRect().top;
+      if (Math.abs(offset) < 2) return;
+      row.classList.add('lb-row-moving');
+      row.animate(
+        [{ transform: `translateY(${offset}px)` }, { transform: 'translateY(0)' }],
+        { duration: 520, easing: 'cubic-bezier(.2,.8,.2,1)' }
+      ).onfinish = () => row.classList.remove('lb-row-moving');
+    });
+  }
 }
 
 // 2. LISTEN TO JOINED PLAYERS REAL-TIME
@@ -278,14 +338,84 @@ onValue(playersRef, (snapshot) => {
       const p = players[key];
       const pBadge = document.createElement('div');
       pBadge.className = 'session-player-chip';
-      pBadge.style.cssText = "background: #0f172a; border: 1px solid #38bdf8; color: #fff; padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: bold;";
-      pBadge.textContent = `🎮 ${p.name || key}`;
+      pBadge.style.cssText = "display:flex; align-items:center; gap:7px; flex-wrap:wrap; background: #0f172a; border: 1px solid #38bdf8; color: #fff; padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: bold;";
+      const avatar = document.createElement('img');
+      avatar.className = 'session-chip-avatar';
+      avatar.alt = '';
+      avatar.src = /^(https:|data:image\/)/i.test(p.profile_picture || '') ? p.profile_picture : 'assets/mazeprog-logo.png';
+      const playerName = document.createElement('span');
+      playerName.textContent = `🎮 ${p.name || key}`;
+      pBadge.append(avatar, playerName);
+      appendEquippedBadges(pBadge, p.showcase_badges, p.badge_progress);
       playersList.appendChild(pBadge);
     });
   } else {
     playersList.innerHTML = '<p style="color: #64748b; font-size: 13px;">Waiting for students to join...</p>';
   }
 });
+
+function appendEquippedBadges(container, badgeIds, badgeProgress) {
+  if (!container || !Array.isArray(badgeIds) || !badgeIds.length) return;
+  const badgeList = document.createElement('span');
+  badgeList.className = 'equipped-badges';
+  badgeIds.slice(0, 3).forEach((badgeId) => {
+    const badge = getBadgeById(badgeId);
+    if (!badge) return;
+    const state = badgeProgress?.[badgeId] || {};
+    const tier = BADGE_TIERS[Number(state.tier_index)];
+    const tag = document.createElement('span');
+    tag.className = `equipped-badge${tier ? ` tier-${tier.id}` : ''}`;
+    tag.textContent = `${tier?.symbol || '🏅'} ${badge.name}`;
+    badgeList.appendChild(tag);
+  });
+  if (badgeList.childElementCount) container.appendChild(badgeList);
+}
+
+function renderPodium(rows) {
+  if (!podiumPanel) return;
+  const allFinished = rows.length > 0 && rows.every((row) => row.status === 'finished');
+  const isConcluded = currentSessionData.status === 'ENDED' || allFinished;
+  podiumPanel.hidden = !isConcluded;
+  if (!isConcluded) {
+    finalPodiumSignature = '';
+    podiumPanel.replaceChildren();
+    return;
+  }
+  const signature = rows.slice(0, 3).map((row) => `${row.name}:${row.score}`).join('|');
+  if (signature === finalPodiumSignature) return;
+  finalPodiumSignature = signature;
+  podiumPanel.replaceChildren();
+
+  const heading = document.createElement('h3');
+  heading.textContent = '🏆 Session podium';
+  const cards = document.createElement('div');
+  cards.className = 'podium-cards';
+  [rows[1], rows[0], rows[2]].filter(Boolean).forEach((row) => {
+    const place = rows.indexOf(row) + 1;
+    const card = document.createElement('article');
+    card.className = `podium-card place-${place}`;
+    const avatar = document.createElement('img');
+    avatar.className = 'podium-avatar';
+    avatar.alt = `${row.name}'s avatar`;
+    if (/^(https:|data:image\/)/i.test(row.profilePicture)) avatar.src = row.profilePicture;
+    else {
+      avatar.src = 'assets/mazeprog-logo.png';
+      avatar.alt = 'MazeProg avatar';
+    }
+    const rank = document.createElement('strong');
+    rank.textContent = ['🥇 1st Place', '🥈 2nd Place', '🥉 3rd Place'][index];
+    const name = document.createElement('span');
+    name.textContent = row.name;
+    const result = document.createElement('small');
+    result.textContent = `${row.score} pts · ${row.accuracy}% accuracy`;
+    const badges = document.createElement('div');
+    badges.className = 'podium-badges';
+    appendEquippedBadges(badges, row.showcaseBadges, row.badgeProgress);
+    card.append(avatar, rank, name, result, badges);
+    cards.appendChild(card);
+  });
+  podiumPanel.append(heading, cards);
+}
 
 // 3. FETCH QUESTION BANK & BUILD MERGED QUESTIONS LIST
 const bankRef = ref(database, 'QUESTIONS');

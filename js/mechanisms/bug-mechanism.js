@@ -2,7 +2,7 @@ import { playGameSound } from "../game-audio.js";
 
 export function renderBugSniper(container, qData, onSubmit) {
   const snippet = qData.code_snippet || "";
-  const targetLine = qData.bug_line || 1;
+  const targetLine = Number(qData.bug_line) || 1;
   const correctFix = qData.correct_fix || "";
 
   const lines = snippet.split('\n');
@@ -40,6 +40,7 @@ export function renderBugSniper(container, qData, onSubmit) {
 
   let selectedLine = null;
   const fixArea = container.querySelector('#fixArea');
+  const editor = container.querySelector('.code-editor-box');
   const selectedLineNum = container.querySelector('#selectedLineNum');
   const fixInput = container.querySelector('#fixInput');
   const submitBtn = container.querySelector('#submitBugBtn');
@@ -54,6 +55,12 @@ export function renderBugSniper(container, qData, onSubmit) {
       lineEl.setAttribute('aria-pressed', 'true');
       
       selectedLine = parseInt(lineEl.getAttribute('data-line'));
+      if (selectedLine !== targetLine && editor) {
+        editor.classList.remove('bug-wrong-line-flash');
+        void editor.offsetWidth;
+        editor.classList.add('bug-wrong-line-flash');
+        window.setTimeout(() => editor.classList.remove('bug-wrong-line-flash'), 400);
+      }
       selectedLineNum.textContent = selectedLine;
       fixArea.style.display = 'block';
       submitBtn.disabled = false;

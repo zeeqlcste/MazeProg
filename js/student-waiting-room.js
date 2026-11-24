@@ -55,9 +55,11 @@ if (displayPin) displayPin.textContent = currentPin;
 // 2. DAPATKAN DATA PELAJAR DARIPADA LOCALSTORAGE
 const userString = localStorage.getItem('loggedInUser');
 let currentUser = null;
+const currentUserId = localStorage.getItem('userId');
 
 if (userString) {
   currentUser = JSON.parse(userString);
+  if (!currentUserId) localStorage.setItem('userId', currentUser.user_id || currentUser.uid || currentUser.id || '');
   if (displayName) displayName.textContent = currentUser.name || "Student";
 } else {
   alert("Sila log masuk terlebih dahulu!");
@@ -111,7 +113,8 @@ if (leaveRoomBtn) {
     if (confirm("Adakah anda pasti mahu keluar dari room ini?")) {
       try {
         if (currentUser && currentPin) {
-          const playerRef = ref(database, `GAME_SESSIONS/${currentPin}/players/${currentUser.user_id}`);
+          const userId = currentUserId || currentUser.user_id || currentUser.uid || currentUser.id;
+          const playerRef = ref(database, `GAME_SESSIONS/${currentPin}/players/${userId}`);
           await remove(playerRef);
         }
         if (bgMusic) bgMusic.pause();

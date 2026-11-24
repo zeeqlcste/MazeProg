@@ -145,6 +145,20 @@
     .result-tag { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
     .result-correct { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; }
     .result-incorrect { background: rgba(239, 68, 68, 0.16); color: #fca5a5; }
+    .analytics-export-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    @media print {
+      body { background: #fff !important; color: #111827 !important; }
+      .analytics-page { max-width: none; padding: 0; }
+      .analytics-filters, .analytics-export-actions, .modal, .chart-panel-box > p, .lecturer-sidebar { display: none !important; }
+      .analytics-section, .chart-panel-box { break-inside: avoid; border: 1px solid #9ca3af !important; background: #fff !important; color: #111827 !important; box-shadow: none !important; }
+      .analytics-header h1, .analytics-header p, .analytics-section h2, .analytics-section p, .chart-panel-header h3, .chart-panel-header span, .analytics-table th, .analytics-table td { color: #111827 !important; }
+      .analytics-table th, .analytics-table td, .game-overview-stat, .game-question-card { border-color: #9ca3af !important; }
+      .analytics-table th, .analytics-table td, .game-overview-stat, .game-answer-panel, .game-choice, .game-sequence-item { background: #fff !important; }
+      .analytics-table-wrap { overflow: visible !important; }
+      .analytics-table { min-width: 0 !important; }
+      .charts-grid-container { grid-template-columns: 1fr 1fr !important; }
+      canvas { max-width: 100% !important; }
+    }
 
     @media (max-width: 640px) { 
       .analytics-page { padding: 16px; }
@@ -158,6 +172,10 @@
       <div>
         <h1 style="margin: 16px 0 4px;">Student Analytics</h1>
         <p style="color: #94a3b8; margin: 0;">Spot students who need support and review every answer from their game sessions.</p>
+        <div class="analytics-export-actions">
+          <button id="exportCsvBtn" class="btn btn-outline" type="button">Export Session Report (CSV)</button>
+          <button id="printReportBtn" class="btn btn-outline" type="button">Print / Save PDF</button>
+        </div>
       </div>
     </header>
 

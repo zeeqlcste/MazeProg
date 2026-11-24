@@ -1,3 +1,7 @@
+import { database } from "./firebase-config.js";
+import { ref, runTransaction } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+import { evaluateBadgeProgress } from "./badge-system.js";
+
 const modules = [
   {
     id: 'syntax',
@@ -169,9 +173,8 @@ const modules = [
 let currentUserId = 'guest';
 try {
   const currentUser = JSON.parse(localStorage.getItem('loggedInUser') || 'null');
-  currentUserId = currentUser
-    ? (currentUser.user_id || currentUser.uid || currentUser.id || 'guest')
-    : 'guest';
+  currentUserId = localStorage.getItem('userId')
+    || (currentUser ? (currentUser.user_id || currentUser.uid || currentUser.id || 'guest') : 'guest');
 } catch (error) {
   console.warn('Student identity could not be read; course progress will be saved for this browser.', error);
 }
@@ -321,8 +324,10 @@ function checkAnswer(module) {
   }
 
   if (Number(selected.value) === module.quiz.answer) {
+    const alreadyCompleted = completedModules.has(module.id);
     completedModules.add(module.id);
     saveProgress();
+    if (!alreadyCompleted && currentUserId !== 'guest') recordPracticeCompletion(module.id);
     renderModuleNavigation();
     updateProgress();
     lessonComplete.style.display = 'block';
@@ -332,6 +337,22 @@ function checkAnswer(module) {
   } else {
     feedback.textContent = `Not quite. ${module.quiz.explanation} Review the example and try again.`;
     feedback.className = 'quiz-feedback is-incorrect';
+  }
+}
+
+async function recordPracticeCompletion(moduleId) {
+  try {
+    await runTransaction(ref(database, `PLAYER_PROGRESS/${currentUserId}`), (current) => {
+      const progress = current || {};
+      progress.practice_rounds = progress.practice_rounds || {};
+      if (progress.practice_rounds[moduleId]) return;
+      progress.practice_rounds[moduleId] = true;
+      progress.practice_rounds_completed = Object.keys(progress.practice_rounds).length;
+      progress.badges = evaluateBadgeProgress(progress);
+      return progress;
+    });
+  } catch (error) {
+    console.error('Unable to save practice completion:', error);
   }
 }
 

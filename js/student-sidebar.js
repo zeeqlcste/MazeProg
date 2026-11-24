@@ -12,7 +12,7 @@ const navigationItems = [
     icon: '<path d="M6 12h4m-2-2v4"></path><path d="M15.5 11h.01M18 14h.01"></path><path d="M7.5 5h9a4 4 0 0 1 3.8 2.8l1.2 4.1a3 3 0 0 1-4.9 3l-2.1-1.8h-5l-2.1 1.8a3 3 0 0 1-4.9-3l1.2-4.1A4 4 0 0 1 7.5 5Z"></path>'
   },
   {
-    label: 'Learn',
+    label: 'Self Learn',
     href: 'student-learn.html',
     match: (page) => page === 'student-learn.html',
     icon: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21z"></path><path d="M4 5.5v13A2.5 2.5 0 0 1 6.5 16H20M8 7h8M8 10h6"></path>'
@@ -22,6 +22,12 @@ const navigationItems = [
     href: 'student-dashboard.html#my-progress',
     match: (page, hash) => page === 'student-dashboard.html' && hash === '#my-progress',
     icon: '<path d="M4 19V5m0 14h17"></path><path d="m7 15 4-4 3 2 5-6"></path><path d="M16 7h3v3"></path>'
+  },
+  {
+    label: 'Badges',
+    href: 'student-badges.html',
+    match: (page) => page === 'student-badges.html',
+    icon: '<path d="m12 3 2.5 5.1 5.6.8-4.1 4 .97 5.6L12 15.9l-5 2.6.96-5.6-4.06-4 5.6-.8L12 3Z"></path>'
   },
   {
     label: 'Question history',

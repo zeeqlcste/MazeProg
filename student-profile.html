@@ -38,6 +38,24 @@
     
     .btn-logout { width: 100%; background: #ef4444; border: none; padding: 10px; color: #fff; font-weight: 600; border-radius: 8px; cursor: pointer; font-size: 13px; margin-top: 12px; }
     .btn-logout:hover { background: #dc2626; }
+    .badge-gallery { margin: 24px 0 8px; padding-top: 20px; border-top: 1px solid #334155; }
+    .badge-gallery h3 { margin-bottom: 5px; font-size: 17px; }
+    .badge-gallery > p { margin-bottom: 14px; color: #94a3b8; font-size: 12px; line-height: 1.5; }
+    .badge-guide-link { display: inline-flex; margin: -4px 0 14px; color: #7dd3fc; font-size: 12px; font-weight: 700; text-decoration: none; }
+    .badge-guide-link:hover { text-decoration: underline; }
+    .badge-gallery-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+    .badge-gallery-card { display: flex; align-items: flex-start; gap: 10px; padding: 12px; border: 1px solid #374151; border-radius: 10px; background: #0b1329; }
+    .badge-gallery-card.is-locked { filter: grayscale(1); opacity: .58; }
+    .badge-gallery-card.tier-bronze { border-color: #b7794b; box-shadow: 0 0 10px rgba(183,121,75,.18); }
+    .badge-gallery-card.tier-silver { border-color: #cbd5e1; box-shadow: 0 0 12px rgba(203,213,225,.2); }
+    .badge-gallery-card.tier-gold { border-color: #fbbf24; box-shadow: 0 0 15px rgba(251,191,36,.24); }
+    .badge-gallery-card.tier-platinum { border-color: #67e8f9; box-shadow: 0 0 18px rgba(103,232,249,.3); }
+    .badge-emblem { display: grid; place-items: center; flex: 0 0 34px; width: 34px; height: 34px; border-radius: 50%; background: #1e293b; font-size: 18px; }
+    .badge-gallery-copy { min-width: 0; flex: 1; }
+    .badge-gallery-copy strong, .badge-gallery-copy small { display: block; }
+    .badge-gallery-copy small { margin-top: 4px; color: #94a3b8; font-size: 10px; line-height: 1.4; }
+    .badge-equip { accent-color: #38bdf8; margin-top: 3px; }
+    @media (max-width: 620px) { .profile-card { padding: 22px 16px; } }
   </style>
 </head>
 <body>
@@ -90,6 +108,15 @@
 
       <button type="submit" class="btn-save">Save Profile Changes</button>
     </form>
+
+    <section class="badge-gallery" aria-labelledby="badgeGalleryTitle">
+      <h3 id="badgeGalleryTitle">Badge Gallery</h3>
+      <p>Earn badges in games and choose up to three to show beside your name in session rooms.</p>
+      <a class="badge-guide-link" href="student-badges.html">View all badges and how to earn them →</a>
+      <div id="badgeGallery" class="badge-gallery-grid" aria-live="polite">
+        <p>Loading badges...</p>
+      </div>
+    </section>
 
     <button id="logoutBtn" class="btn-logout">Log Out</button>
   </div>

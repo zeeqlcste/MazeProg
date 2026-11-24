@@ -1,9 +1,10 @@
 import { database } from "./firebase-config.js";
-import { ref, get, update, child, onValue } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+import { ref, get, update, child, onValue, runTransaction } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
 import { renderMCQ } from "./mechanisms/mcq-mechanism.js";
 import { renderBugSniper } from "./mechanisms/bug-mechanism.js";
 import { renderDragDrop } from "./mechanisms/dragdrop-mechanism.js";
 import { renderCatchCollect } from "./mechanisms/catch-mechanism.js";
+import { evaluateBadgeProgress } from "./badge-system.js";
 
 // DOM Elements
 const sessionPinInput = document.getElementById('sessionPinInput');
@@ -23,18 +24,23 @@ const averageAccuracy = document.getElementById('averageAccuracy');
 const recommendedHeading = document.getElementById('recommendedHeading');
 const recommendedReason = document.getElementById('recommendedReason');
 const recommendedPracticeBtn = document.getElementById('recommendedPracticeBtn');
+const classLeaderboardBody = document.getElementById('classLeaderboardBody');
 
 const userString = localStorage.getItem('loggedInUser');
 let currentUser = null;
 let currentUserId = '';
+let classProgressData = {};
+let classStudentData = {};
+let classUserData = {};
 let currentTopicRows = [];
 let questionBankPromise = null;
 let historyRenderVersion = 0;
 
 if (userString) {
   currentUser = JSON.parse(userString);
-  const userId = currentUser.user_id || currentUser.uid || currentUser.id;
+  const userId = localStorage.getItem('userId') || currentUser.user_id || currentUser.uid || currentUser.id;
   currentUserId = userId || '';
+  if (currentUserId) localStorage.setItem('userId', currentUserId);
   if (!userId) {
     alert('Your session is invalid. Please log in again.');
     localStorage.removeItem('loggedInUser');
@@ -69,7 +75,7 @@ if (joinSessionBtn) {
       return;
     }
 
-    const userId = currentUser.user_id || currentUser.uid || currentUser.id;
+    const userId = localStorage.getItem('userId') || currentUser.user_id || currentUser.uid || currentUser.id;
 
     try {
       const dbRef = ref(database);
@@ -83,11 +89,17 @@ if (joinSessionBtn) {
           return;
         }
 
+        const progressSnapshot = await get(ref(database, `PLAYER_PROGRESS/${userId}`));
+        const studentProgress = progressSnapshot.val() || {};
+        const showcaseBadges = studentProgress.showcase_badges;
         const playerRef = ref(database, `GAME_SESSIONS/${inputPin}/players/${userId}`);
         await update(playerRef, {
           user_id: userId,
           name: currentUser.name || currentUser.username || "Student",
           email: currentUser.email || "",
+          profile_picture: currentUser.profile_picture || "",
+          showcase_badges: Array.isArray(showcaseBadges) ? showcaseBadges : [],
+          badge_progress: studentProgress.badges || {},
           joined_at: new Date().toISOString(),
           last_seen_at: Date.now()
         });
@@ -161,6 +173,125 @@ if (currentUserId && topicMasteryList && questionHistoryList) {
     topicMasteryList.replaceChildren(createEmptyMessage('Your topic progress could not be loaded. Please try again later.'));
     questionHistoryList.replaceChildren(createEmptyMessage('Your question history could not be loaded. Please try again later.'));
   });
+}
+
+if (classLeaderboardBody) {
+  const renderClassRanking = () => renderClassLeaderboard(classProgressData, classStudentData, classUserData);
+  onValue(ref(database, 'PLAYER_PROGRESS'), (snapshot) => {
+    classProgressData = snapshot.val() || {};
+    renderClassRanking();
+  }, showClassLeaderboardError);
+  onValue(ref(database, 'STUDENT'), (snapshot) => {
+    classStudentData = snapshot.val() || {};
+    renderClassRanking();
+  }, showClassLeaderboardError);
+  onValue(ref(database, 'USER'), (snapshot) => {
+    classUserData = snapshot.val() || {};
+    renderClassRanking();
+  }, showClassLeaderboardError);
+}
+
+function renderClassLeaderboard(progressData, students, users) {
+  if (!classLeaderboardBody) return;
+  const currentStudent = students[currentUserId] || currentUser || {};
+  const className = String(currentStudent.class || currentStudent.class_name || currentStudent.class_id || '').trim();
+  if (!className) {
+    renderLeaderboardMessage('Assign a class to your student profile to view class rankings.');
+    return;
+  }
+
+  const rows = Object.entries(students).filter(([studentId, student]) => (
+    student
+    && String(student.class || student.class_name || student.class_id || '').trim() === className
+    && users[studentId]?.role !== 'lecturer'
+  )).map(([studentId, student]) => {
+    const progress = progressData[studentId] || {};
+    const sessions = Object.values(progress.sessions || {});
+    const attempts = Number(progress.totals?.total_attempts) || 0;
+    const correct = Number(progress.totals?.correct_attempts) || 0;
+    return {
+      userId: studentId,
+      name: users[studentId]?.name || progress.name || student.name || 'Student',
+      xp: Math.max(0, Number(progress.total_xp) || 0),
+      streak: Math.max(
+        Number(progress.highest_streak) || 0,
+        ...sessions.map((session) => Math.max(
+          Number(session?.bestStreak) || 0,
+          Number(session?.maxStreak) || 0,
+          Number(session?.streak) || 0
+        ))
+      ),
+      badges: Object.values(progress.badges || {}).filter((badge) => badge?.unlocked || Number(badge?.tier_index) >= 0).length,
+      accuracy: attempts ? correct / attempts : 0
+    };
+  }).sort((left, right) => (
+    right.xp - left.xp
+    || right.streak - left.streak
+    || right.badges - left.badges
+    || right.accuracy - left.accuracy
+    || left.name.localeCompare(right.name)
+    || left.userId.localeCompare(right.userId)
+  ));
+
+  if (!rows.length) {
+    renderLeaderboardMessage('No students are assigned to this class yet.');
+    return;
+  }
+  classLeaderboardBody.replaceChildren();
+  rows.forEach((row, index) => {
+    const tr = document.createElement('tr');
+    if (row.userId === currentUserId) tr.className = 'is-current-user';
+    const rank = document.createElement('td');
+    rank.className = 'rank-cell';
+    rank.textContent = ['🥇', '🥈', '🥉'][index] || String(index + 1);
+    const name = document.createElement('td');
+    name.textContent = row.name;
+    const xp = document.createElement('td');
+    xp.textContent = String(row.xp);
+    const streak = document.createElement('td');
+    streak.textContent = `${row.streak} 🔥`;
+    const badges = document.createElement('td');
+    badges.textContent = `🏅 ${row.badges}`;
+    tr.append(rank, name, xp, streak, badges);
+    classLeaderboardBody.appendChild(tr);
+  });
+
+  if (rows[0].userId === currentUserId) recordClassFirstPlace(className);
+}
+
+function renderLeaderboardMessage(message) {
+  classLeaderboardBody.replaceChildren();
+  const row = document.createElement('tr');
+  const cell = document.createElement('td');
+  cell.colSpan = 5;
+  cell.textContent = message;
+  row.appendChild(cell);
+  classLeaderboardBody.appendChild(row);
+}
+
+function showClassLeaderboardError(error) {
+  console.error('Unable to load class leaderboard:', error);
+  renderLeaderboardMessage('Class rankings are unavailable with the current database read permissions.');
+}
+
+async function recordClassFirstPlace(className) {
+  const classKey = encodeURIComponent(className);
+  try {
+    await runTransaction(ref(database, `PLAYER_PROGRESS/${currentUserId}`), (current) => {
+      const progress = current || {};
+      progress.competitive = progress.competitive || {};
+      progress.competitive.first_place_classes = progress.competitive.first_place_classes || {};
+      if (progress.competitive.first_place_classes[classKey]) return;
+      progress.competitive.first_place_classes[classKey] = true;
+      const classCount = Object.keys(progress.competitive.first_place_classes).length;
+      const sessionCount = Object.keys(progress.competitive.first_place_sessions || {}).length;
+      progress.competitive.first_place_count = classCount + sessionCount;
+      progress.badges = evaluateBadgeProgress(progress);
+      return progress;
+    });
+  } catch (error) {
+    console.error('Unable to save class first-place badge progress:', error);
+  }
 }
 
 function buildTopicRows(topics) {

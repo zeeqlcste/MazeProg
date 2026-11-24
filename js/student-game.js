@@ -7,12 +7,14 @@ import { renderBugSniper as renderFindBug } from "./mechanisms/bug-mechanism.js"
 import { renderDragDrop as renderRearrange } from "./mechanisms/dragdrop-mechanism.js";
 import { renderCatchCollect } from "./mechanisms/catch-mechanism.js";
 import { isGameSoundEnabled, playGameSound, setGameSoundEnabled } from "./game-audio.js";
+import { BADGES, BADGE_TIERS, evaluateBadgeProgress } from "./badge-system.js";
 
 const urlParams = new URLSearchParams(window.location.search);
 const currentPin = urlParams.get('pin');
 const userString = localStorage.getItem('loggedInUser');
 const currentUser = userString ? JSON.parse(userString) : null;
-const userId = currentUser ? (currentUser.user_id || currentUser.uid || currentUser.id) : null;
+const userId = localStorage.getItem('userId')
+  || (currentUser ? (currentUser.user_id || currentUser.uid || currentUser.id) : null);
 
 if (!currentPin || !currentUser || !userId) {
   alert("This game session is invalid.");
@@ -31,7 +33,15 @@ const questionTimerText = document.getElementById('questionTimerText');
 const questionTimerBar = document.getElementById('questionTimerBar');
 const missionProgressText = document.getElementById('missionProgressText');
 const missionProgressBar = document.getElementById('missionProgressBar');
+const missionProgressPercent = document.getElementById('missionProgressPercent');
+const missionRemainingPercent = document.getElementById('missionRemainingPercent');
 const soundToggle = document.getElementById('soundToggle');
+const liveRankingList = document.getElementById('liveRankingList');
+const liveRankingIndicator = document.getElementById('liveRankingIndicator');
+const liveRankingMessage = document.getElementById('liveRankingMessage');
+const livePodium = document.getElementById('livePodium');
+const leaderboardCountdown = document.getElementById('leaderboardCountdown');
+const leaderboardContinueBtn = document.getElementById('leaderboardContinueBtn');
 
 const MECHANISM_RULES = {
   mcq: { label: 'MCQ', minTime: 20, maxTime: 30, defaultTime: 25, basePoints: 100 },
@@ -66,7 +76,24 @@ let questionStartedAt = Date.now();
 let currentSessionMeta = {};
 let feedbackTimeout = null;
 let mechanismCleanup = null;
-const earnedBadges = new Set();
+let originalQuestions = [];
+let originalSessionCompleted = false;
+let summaryDisplayed = false;
+let confettiPlayed = false;
+let summaryPerfectRun = false;
+let sessionFirstPlaceRecorded = false;
+let isRetryRound = false;
+let retryHadWrong = false;
+let retryRoundId = '';
+const sessionMistakes = new Map();
+const knownBadgeTiers = {};
+const previousLiveRanks = new Map();
+let finalPodiumSignature = '';
+let finalResultsShown = false;
+let leaderboardAdvanceTimeout = null;
+let leaderboardCountdownInterval = null;
+let nextQuestionDeadline = 0;
+const leaderboardPopupDuration = 5000;
 
 soundToggle.addEventListener('click', () => {
   const enabled = !isGameSoundEnabled();
@@ -75,6 +102,7 @@ soundToggle.addEventListener('click', () => {
   if (enabled) playGameSound('select');
 });
 updateSoundToggle();
+leaderboardContinueBtn.addEventListener('click', advanceAfterLeaderboard);
 
 // LISTEN DB
 const sessionRef = ref(database, `GAME_SESSIONS/${currentPin}`);
@@ -86,15 +114,16 @@ onValue(sessionRef, async (snapshot) => {
   }
 
   const sessionData = snapshot.val();
+  renderLiveRanking(sessionData.players || {}, sessionData.status);
   if (sessionData.compiled_questions && sessionData.compiled_questions.length > 0) {
-    compiledQuestions = sessionData.compiled_questions;
-    currentSessionMeta = {
-      owner_id: sessionData.owner_id || '',
-      session_title: sessionData.session_title || ''
-    };
-    
     // Hanya muat sekali sahaja pada permulaan
     if (!isSessionLoaded) {
+      compiledQuestions = sessionData.compiled_questions;
+      originalQuestions = [...compiledQuestions];
+      currentSessionMeta = {
+        owner_id: sessionData.owner_id || '',
+        session_title: sessionData.session_title || ''
+      };
       isSessionLoaded = true;
       const player = sessionData.players?.[userId];
       userScore = Number(player?.score) || 0;
@@ -106,6 +135,7 @@ onValue(sessionRef, async (snapshot) => {
       loadQuestion(currentIndex);
     }
   }
+  if (isSessionLoaded && sessionData.players) handleFinalSessionRanking(sessionData.players);
 });
 
 function loadQuestion(index) {
@@ -200,11 +230,54 @@ function updateSoundToggle() {
   soundToggle.setAttribute('aria-label', enabled ? 'Turn sound off' : 'Turn sound on');
 }
 
+function announceBadgeUpgrades(badges) {
+  BADGES.forEach((badge) => {
+    const tierIndex = Number(badges[badge.id]?.tier_index ?? -1);
+    const previousTier = Number(knownBadgeTiers[badge.id] ?? -1);
+    if (tierIndex <= previousTier) return;
+    knownBadgeTiers[badge.id] = tierIndex;
+    const tier = BADGE_TIERS[tierIndex];
+    if (!tier) return;
+    showBadgeToast(`🏆 Achievement Unlocked: ${badge.name} (${tier.name})!`);
+    playGameSound('badge');
+  });
+}
+
+function showBadgeToast(message) {
+  const toast = document.createElement('div');
+  toast.className = 'badge-toast';
+  toast.setAttribute('role', 'status');
+  toast.textContent = message;
+  document.body.appendChild(toast);
+  requestAnimationFrame(() => toast.classList.add('is-visible'));
+  window.setTimeout(() => {
+    toast.classList.remove('is-visible');
+    window.setTimeout(() => toast.remove(), 300);
+  }, 4200);
+}
+
+function showFloatingScore(message) {
+  const target = mechanismContainer.querySelector('.mcq-option-btn.is-correct')
+    || document.activeElement
+    || mechanismContainer;
+  const bounds = target.getBoundingClientRect();
+  const popup = document.createElement('span');
+  popup.className = 'floating-score';
+  popup.textContent = message;
+  popup.style.left = `${Math.max(12, Math.min(window.innerWidth - 180, bounds.left + bounds.width / 2))}px`;
+  popup.style.top = `${Math.max(12, bounds.top)}px`;
+  document.body.appendChild(popup);
+  window.setTimeout(() => popup.remove(), 1100);
+}
+
 function updateMissionProgress(completedCount) {
   const total = compiledQuestions.length;
   const completed = Math.min(total, Math.max(0, completedCount));
   const percentage = total > 0 ? Math.round((completed / total) * 100) : 0;
-  missionProgressText.textContent = `${completed} / ${total} questions complete`;
+  const remaining = Math.max(0, 100 - percentage);
+  missionProgressText.textContent = `Progress: ${completed} / ${total}`;
+  if (missionProgressPercent) missionProgressPercent.textContent = `${percentage}% Completed`;
+  if (missionRemainingPercent) missionRemainingPercent.textContent = `${remaining}% left`;
   missionProgressBar.style.width = `${percentage}%`;
   const progressTrack = missionProgressBar.parentElement;
   progressTrack.setAttribute('aria-valuemax', String(total));
@@ -276,12 +349,6 @@ function getCorrectAnswerFeedback(extra = {}) {
   return 'Take what you learned into the next question.';
 }
 
-function getStreakBadge(streak) {
-  if (![3, 5, 10].includes(streak) || earnedBadges.has(streak)) return '';
-  earnedBadges.add(streak);
-  return `🏅 Badge unlocked: ${streak}-answer streak!`;
-}
-
 // FORMAT BADGE
 function getMechanismLabel(mech) {
   return getMechanismRules(normalizeMechanism(mech)).label;
@@ -300,7 +367,7 @@ function startQuestionTimer() {
   timerInterval = setInterval(() => {
     timeLeft = Math.max(0, timeLeft - 1);
     updateTimerDisplay();
-    if ([5, 3, 1].includes(timeLeft)) playGameSound('countdown');
+    if (timeLeft > 0 && timeLeft <= 5) playGameSound('countdown');
     if (timeLeft === 0) {
       stopQuestionTimer();
       processResult(false, { timedOut: true });
@@ -325,6 +392,7 @@ function updateTimerDisplay() {
 
 function handleMechanismResult(isCorrect, extra = {}) {
   if (resultLocked) return;
+  if (isRetryRound && !isCorrect) retryHadWrong = true;
 
   if (extra.itemAttempt) {
     recordProgressAttempt(isCorrect, extra, { countAttempt: true });
@@ -380,6 +448,7 @@ function applyWrongAnswerPenalty(extra = {}, recordAttempt = true) {
 
 async function processResult(isCorrect, extra = {}) {
   if (resultLocked) return;
+  if (isRetryRound && (!isCorrect || extra.timedOut)) retryHadWrong = true;
   resultLocked = true;
   stopQuestionTimer();
   stopCurrentMechanism();
@@ -405,15 +474,17 @@ async function processResult(isCorrect, extra = {}) {
     scoreDisplay.textContent = `Score: ${userScore}`;
     const pointsText = `${earnedPoints}/${basePoints} PTS`;
     const streakText = currentStreak > 1 ? ` 🔥 ${currentStreak}x STREAK!` : '';
-    const badgeText = isCorrect ? getStreakBadge(currentStreak) : '';
     const resultTitle = extra.livesRemaining === 0
       ? 'Out of lives — keep going!'
       : isCorrect ? 'Correct! Great work!' : 'Round complete!';
     const resultDetail = isCorrect
-      ? `+${pointsText}${streakText}${badgeText ? ` · ${badgeText}` : ''}`
+      ? `+${pointsText}${streakText}`
       : `${correctCount} correct items · ${extra.livesRemaining === 0 ? 'No lives left · ' : ''}+${pointsText}`;
     showFeedback(isCorrect ? 'correct' : 'wrong', resultTitle, resultDetail, 1900);
-    if (isCorrect) playGameSound('correct');
+    if (isCorrect) {
+      playGameSound(currentStreak >= 3 && [3, 5, 10, 15, 25].includes(currentStreak) ? 'streak' : 'correct');
+      showFloatingScore(`+${earnedPoints}${currentStreak >= 3 ? ` · COMBO x${currentStreak}!` : ''}`);
+    }
     else playGameSound('incorrect');
   } else {
     currentStreak = 0;
@@ -427,7 +498,7 @@ async function processResult(isCorrect, extra = {}) {
   }
   updateMissionProgress(currentIndex + 1);
 
-  recordProgressAttempt(isCorrect && !extra.timedOut, extra, {
+  await recordProgressAttempt(isCorrect && !extra.timedOut, extra, {
     countAttempt: !extra.roundComplete && extra.countAttempt !== false,
     completeQuestion: true,
     timedOut: Boolean(extra.timedOut),
@@ -446,17 +517,36 @@ async function processResult(isCorrect, extra = {}) {
     console.error("Ralat simpan markah:", err);
   }
 
-  setTimeout(() => {
-    currentIndex++;
-    loadQuestion(currentIndex);
-  }, 1900);
+  showLeaderboardPopup();
 }
 
 async function initializeStudentProgress(player) {
   const progressRef = ref(database, `PLAYER_PROGRESS/${userId}`);
   const sessionProgressRef = ref(database, `PLAYER_PROGRESS/${userId}/sessions/${currentPin}`);
-  const snapshot = await get(sessionProgressRef);
+  const [snapshot, progressSnapshot] = await Promise.all([get(sessionProgressRef), get(progressRef)]);
   const savedProgress = snapshot.val() || {};
+  const fullProgress = progressSnapshot.val() || {};
+  originalSessionCompleted = savedProgress.is_completed === true;
+  Object.values(savedProgress.events || {}).forEach((event) => {
+    if (!event || event.is_correct === true || event.is_correct === 'true') return;
+    const setId = event.set_id || 'set';
+    const questionId = event.question_id || '';
+    const questionKey = `${setId}_${questionId}`;
+    if (!questionId || sessionMistakes.has(questionKey)) return;
+    const questionData = event.question_data || {};
+    sessionMistakes.set(questionKey, {
+      questionObject: { setId: event.set_id || '', itemKey: questionId, data: questionData },
+      questionData,
+      submittedAnswer: event.answer ?? event.wrong_answer ?? (event.timed_out ? 'TIMEOUT' : 'Not recorded')
+    });
+  });
+  Object.entries(fullProgress.badges || {}).forEach(([badgeId, badge]) => {
+    knownBadgeTiers[badgeId] = Number(badge.tier_index);
+  });
+  const currentBadges = evaluateBadgeProgress(fullProgress);
+  Object.entries(currentBadges).forEach(([badgeId, badge]) => {
+    knownBadgeTiers[badgeId] = badge.tier_index;
+  });
   sessionStartedAt = Number(savedProgress.started_at) || Date.now();
   const completedQuestions = savedProgress.completed_question_ids || {};
   const firstIncompleteIndex = compiledQuestions.findIndex((question, index) => {
@@ -477,14 +567,16 @@ async function initializeStudentProgress(player) {
     user_id: userId,
     name: currentUser.name || currentUser.username || 'Student',
     email: currentUser.email || '',
+    badges: currentBadges,
+    highest_streak: Math.max(Number(fullProgress.highest_streak) || 0, maxStreak),
     [`sessions/${currentPin}/session_pin`]: currentPin,
     [`sessions/${currentPin}/owner_id`]: currentSessionMeta.owner_id,
     [`sessions/${currentPin}/session_title`]: currentSessionMeta.session_title,
-    [`sessions/${currentPin}/status`]: 'IN_PROGRESS',
+    [`sessions/${currentPin}/status`]: originalSessionCompleted ? 'COMPLETED' : 'IN_PROGRESS',
     [`sessions/${currentPin}/started_at`]: sessionStartedAt,
     [`sessions/${currentPin}/last_updated`]: Date.now(),
     [`sessions/${currentPin}/total_questions`]: compiledQuestions.length,
-    [`sessions/${currentPin}/is_completed`]: false
+    [`sessions/${currentPin}/is_completed`]: originalSessionCompleted
   });
 }
 
@@ -510,9 +602,18 @@ async function recordProgressAttempt(isCorrect, extra = {}, options = {}) {
     is_correct: Boolean(isCorrect),
     answer: extra.submittedAnswer ?? extra.selectedAnswer ?? null,
     timed_out: Boolean(options.timedOut),
+    is_retry: isRetryRound,
+    retry_round_id: isRetryRound ? retryRoundId : '',
     elapsed_seconds: Math.max(0, Math.floor((now - questionStartedAt) / 1000)),
     timestamp: now
   };
+  if (!isCorrect && countAttempt) {
+    sessionMistakes.set(questionKey, {
+      questionObject: currentQuestionObject,
+      questionData: qData,
+      submittedAnswer: event.answer ?? (options.timedOut ? 'TIMEOUT' : 'Not recorded')
+    });
+  }
 
   try {
     const transaction = await runTransaction(sessionProgressRef, (current) => {
@@ -532,13 +633,17 @@ async function recordProgressAttempt(isCorrect, extra = {}, options = {}) {
       session.events = session.events || {};
       if (session.events[eventId]) return;
       session.events[eventId] = event;
-      session.status = 'IN_PROGRESS';
+      session.status = isRetryRound && originalSessionCompleted ? 'COMPLETED' : 'IN_PROGRESS';
       session.current_question_index = currentIndex + 1;
-      session.total_questions = compiledQuestions.length;
+      session.total_questions = isRetryRound
+        ? Number(session.total_questions) || originalQuestions.length
+        : originalQuestions.length;
       session.last_updated = now;
       session.time_taken = Math.max(0, Math.floor((now - sessionStartedAt) / 1000));
       session.score = userScore;
       session.streak = currentStreak;
+      session.bestStreak = Math.max(Number(session.bestStreak) || 0, maxStreak);
+      progress.highest_streak = Math.max(Number(progress.highest_streak) || 0, maxStreak);
       session.xp = (Number(session.xp) || 0) + (Number(options.earnedPoints) || 0);
 
       const sessionTopic = session.topics?.[topicKey] || { topic, attempts: 0, correct: 0, wrong: 0 };
@@ -573,8 +678,9 @@ async function recordProgressAttempt(isCorrect, extra = {}, options = {}) {
         }
       }
       progress.total_xp = (Number(progress.total_xp) || 0) + (Number(options.earnedPoints) || 0);
-      session.is_completed = false;
+      session.is_completed = isRetryRound ? originalSessionCompleted : false;
       progress.sessions[currentPin] = session;
+      progress.badges = evaluateBadgeProgress(progress);
       return progress;
     });
 
@@ -589,13 +695,15 @@ async function recordProgressAttempt(isCorrect, extra = {}, options = {}) {
     }
 
     const updatedProgress = transaction.snapshot.val();
+    announceBadgeUpgrades(updatedProgress.badges || {});
     const session = updatedProgress.sessions?.[currentPin] || {};
     await update(ref(database, `GAME_SESSIONS/${currentPin}/players/${userId}`), {
       score: userScore,
       streak: currentStreak,
       bestStreak: maxStreak,
+      badge_progress: updatedProgress.badges || {},
       progress: {
-        status: session.status || 'IN_PROGRESS',
+        status: isRetryRound ? 'IN_PROGRESS' : (session.status || 'IN_PROGRESS'),
         current_question_index: session.current_question_index || currentIndex + 1,
         total_questions: session.total_questions || compiledQuestions.length,
         completed_questions: session.completed_questions || 0,
@@ -604,7 +712,7 @@ async function recordProgressAttempt(isCorrect, extra = {}, options = {}) {
         wrong_attempts: session.wrong_attempts || 0,
         time_taken: session.time_taken || 0,
         topics: session.topics || {},
-        is_completed: Boolean(session.is_completed)
+        is_completed: isRetryRound ? false : Boolean(session.is_completed)
       }
     });
   } catch (err) {
@@ -616,10 +724,10 @@ function updateCurrentQuestionProgress(index) {
   const questionIndex = index + 1;
   const timestamp = Date.now();
   const progress = {
-    status: 'IN_PROGRESS',
+    status: isRetryRound && originalSessionCompleted ? 'COMPLETED' : 'IN_PROGRESS',
     current_question_index: questionIndex,
-    total_questions: compiledQuestions.length,
-    is_completed: false,
+    total_questions: originalQuestions.length,
+    is_completed: isRetryRound && originalSessionCompleted,
     last_updated: timestamp
   };
   update(ref(database, `PLAYER_PROGRESS/${userId}/sessions/${currentPin}`), {
@@ -629,8 +737,246 @@ function updateCurrentQuestionProgress(index) {
     is_completed: progress.is_completed,
     last_updated: timestamp
   }).catch((err) => console.error('Ralat mengemaskini posisi progress:', err));
-  update(ref(database, `GAME_SESSIONS/${currentPin}/players/${userId}/progress`), progress)
+  update(ref(database, `GAME_SESSIONS/${currentPin}/players/${userId}/progress`), {
+    ...progress,
+    status: 'IN_PROGRESS',
+    is_completed: false
+  })
     .catch((err) => console.error('Ralat mengemaskini progress sesi:', err));
+}
+
+function getLiveRankingRows(players) {
+  return Object.entries(players || {}).map(([id, player]) => {
+    const progress = player?.progress || {};
+    return {
+      id,
+      name: player?.name || 'Student',
+      profilePicture: player?.profile_picture || '',
+      score: Number(player?.score) || 0,
+      correct: Number(progress.correct_attempts) || 0,
+      timeTaken: Number(progress.time_taken) || Number.MAX_SAFE_INTEGER
+    };
+  }).sort((left, right) => (
+    right.score - left.score
+    || right.correct - left.correct
+    || left.timeTaken - right.timeTaken
+    || left.name.localeCompare(right.name)
+  ));
+}
+
+function getRankMovement(playerId, rank) {
+  const previousRank = previousLiveRanks.get(playerId);
+  if (previousRank === undefined) return { text: 'NEW', className: '' };
+  if (previousRank === rank) return { text: '—', className: '' };
+  if (previousRank > rank) {
+    return { text: `▲ ${previousRank - rank}`, className: 'is-up' };
+  }
+  return { text: `▼ ${rank - previousRank}`, className: 'is-down' };
+}
+
+function createLiveRankingRow(player, rank) {
+  const row = document.createElement('div');
+  row.className = `live-rank-row${player.id === userId ? ' is-me' : ''}`;
+  row.dataset.playerId = player.id;
+  const rankLabel = document.createElement('span');
+  rankLabel.className = 'live-rank-number';
+  rankLabel.textContent = ['🥇', '🥈', '🥉'][rank - 1] || `#${rank}`;
+
+  const avatar = document.createElement('img');
+  avatar.className = 'live-rank-avatar';
+  avatar.alt = '';
+  avatar.src = /^(https:|data:image\/)/i.test(player.profilePicture)
+    ? player.profilePicture
+    : 'assets/mazeprog-logo.png';
+
+  const name = document.createElement('span');
+  name.className = 'live-rank-name';
+  name.textContent = player.id === userId ? `${player.name} (You)` : player.name;
+
+  const score = document.createElement('span');
+  score.className = 'live-rank-score';
+  score.textContent = `${player.score} pts`;
+
+  const movement = document.createElement('span');
+  const movementData = getRankMovement(player.id, rank);
+  movement.className = `rank-movement${movementData.className ? ` ${movementData.className}` : ''}`;
+  movement.textContent = movementData.text;
+  movement.setAttribute('aria-label', movementData.className === 'is-up'
+    ? `Moved up ${movementData.text.slice(2)} places`
+    : movementData.className === 'is-down'
+      ? `Moved down ${movementData.text.slice(2)} places`
+      : movementData.text === 'NEW' ? 'New player' : 'Rank unchanged');
+
+  row.append(rankLabel, avatar, name, score, movement);
+  return row;
+}
+
+function animateRankingChanges(oldPositions) {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  liveRankingList.querySelectorAll('.live-rank-row').forEach((row) => {
+    const oldTop = oldPositions.get(row.dataset.playerId);
+    if (oldTop === undefined || typeof row.animate !== 'function') return;
+    const offset = oldTop - row.getBoundingClientRect().top;
+    if (Math.abs(offset) < 2) return;
+    row.animate(
+      [{ transform: `translateY(${offset}px)`, opacity: 0.72 }, { transform: 'translateY(0)', opacity: 1 }],
+      { duration: 480, easing: 'cubic-bezier(.2,.8,.2,1)' }
+    );
+  });
+}
+
+function renderFinalPodium(rows) {
+  if (!livePodium) return;
+  const signature = rows.slice(0, 3).map((player) => `${player.id}:${player.score}`).join('|') || 'empty';
+  if (signature === finalPodiumSignature) return;
+  finalPodiumSignature = signature;
+  livePodium.replaceChildren();
+
+  const heading = document.createElement('h2');
+  heading.textContent = '🏆 Final podium';
+  const podiumGrid = document.createElement('div');
+  podiumGrid.className = 'live-podium-grid';
+  const visualOrder = [rows[1], rows[0], rows[2]].filter(Boolean);
+  visualOrder.forEach((player) => {
+    const place = rows.indexOf(player) + 1;
+    const card = document.createElement('article');
+    card.className = `live-podium-card place-${place}`;
+
+    const avatar = document.createElement('img');
+    avatar.className = 'live-podium-avatar';
+    avatar.alt = `${player.name}'s profile picture`;
+    avatar.src = /^(https:|data:image\/)/i.test(player.profilePicture)
+      ? player.profilePicture
+      : 'assets/mazeprog-logo.png';
+
+    const placeLabel = document.createElement('strong');
+    placeLabel.className = 'live-podium-place';
+    placeLabel.textContent = ['🥇 1st place', '🥈 2nd place', '🥉 3rd place'][place - 1];
+    const name = document.createElement('span');
+    name.className = 'live-podium-name';
+    name.textContent = player.name;
+    const score = document.createElement('span');
+    score.className = 'live-podium-score';
+    score.textContent = `${player.score} points`;
+
+    card.append(avatar, placeLabel, name, score);
+    podiumGrid.appendChild(card);
+  });
+
+  if (!visualOrder.length) {
+    const empty = document.createElement('p');
+    empty.className = 'live-podium-empty';
+    empty.textContent = 'No final rankings are available.';
+    livePodium.append(heading, empty);
+  } else {
+    livePodium.append(heading, podiumGrid);
+  }
+}
+
+function updateLeaderboardCountdown() {
+  if (!leaderboardCountdown || !nextQuestionDeadline) return;
+  const secondsLeft = Math.max(0, Math.ceil((nextQuestionDeadline - Date.now()) / 1000));
+  leaderboardCountdown.textContent = `Next question in ${secondsLeft} ${secondsLeft === 1 ? 'second' : 'seconds'}`;
+}
+
+function clearLeaderboardAdvance() {
+  if (leaderboardAdvanceTimeout) {
+    clearTimeout(leaderboardAdvanceTimeout);
+    leaderboardAdvanceTimeout = null;
+  }
+  if (leaderboardCountdownInterval) {
+    clearInterval(leaderboardCountdownInterval);
+    leaderboardCountdownInterval = null;
+  }
+}
+
+function advanceAfterLeaderboard() {
+  if (finalResultsShown) {
+    liveRankingPanel.hidden = true;
+    questionTitle.focus();
+    return;
+  }
+  clearLeaderboardAdvance();
+  nextQuestionDeadline = 0;
+  liveRankingPanel.hidden = true;
+  leaderboardContinueBtn.disabled = true;
+  questionTitle.focus();
+  window.setTimeout(() => {
+    leaderboardContinueBtn.disabled = false;
+  }, 250);
+  currentIndex++;
+  loadQuestion(currentIndex);
+}
+
+function showLeaderboardPopup() {
+  if (finalResultsShown) return;
+  clearLeaderboardAdvance();
+  liveRankingPanel.hidden = false;
+  liveRankingPanel.focus();
+  leaderboardContinueBtn.textContent = 'Continue';
+  leaderboardContinueBtn.hidden = false;
+  leaderboardCountdown.hidden = false;
+  liveRankingMessage.textContent = 'Your answer is in! Positions update live as your classmates answer.';
+  nextQuestionDeadline = Date.now() + leaderboardPopupDuration;
+  updateLeaderboardCountdown();
+  leaderboardCountdownInterval = window.setInterval(updateLeaderboardCountdown, 250);
+  leaderboardAdvanceTimeout = window.setTimeout(advanceAfterLeaderboard, leaderboardPopupDuration);
+}
+
+function renderLiveRanking(players, sessionStatus) {
+  if (!liveRankingList) return;
+  const rows = getLiveRankingRows(players);
+  const oldPositions = new Map(
+    [...liveRankingList.querySelectorAll('.live-rank-row')].map((row) => [
+      row.dataset.playerId,
+      row.getBoundingClientRect().top
+    ])
+  );
+  const allFinished = rows.length > 0 && rows.every((player) => {
+    const progress = players[player.id]?.progress || {};
+    return progress.is_completed === true || progress.status === 'COMPLETED';
+  });
+  const showFinalPodium = sessionStatus === 'ENDED' || allFinished;
+
+  liveRankingList.replaceChildren();
+  if (!rows.length) {
+    const empty = document.createElement('p');
+    empty.className = 'live-ranking-empty';
+    empty.textContent = 'Waiting for students to join the session...';
+    liveRankingList.appendChild(empty);
+  } else {
+    rows.forEach((player, index) => {
+      liveRankingList.appendChild(createLiveRankingRow(player, index + 1));
+      previousLiveRanks.set(player.id, index + 1);
+    });
+    animateRankingChanges(oldPositions);
+  }
+
+  if (liveRankingIndicator) {
+    liveRankingIndicator.textContent = showFinalPodium ? 'Final results' : 'Live updates';
+  }
+  if (livePodium) {
+    livePodium.hidden = !showFinalPodium;
+    if (showFinalPodium) {
+      const shouldOpenFinalPopup = !finalResultsShown;
+      finalResultsShown = true;
+      clearLeaderboardAdvance();
+      nextQuestionDeadline = 0;
+      if (shouldOpenFinalPopup) {
+        liveRankingPanel.hidden = false;
+        liveRankingPanel.focus();
+        liveRankingMessage.textContent = 'That is the final ranking for this session. Congratulations to our podium finishers!';
+        leaderboardContinueBtn.textContent = 'Close podium';
+        leaderboardContinueBtn.hidden = false;
+      }
+      leaderboardCountdown.hidden = true;
+      renderFinalPodium(rows);
+    }
+    else {
+      finalPodiumSignature = '';
+      livePodium.replaceChildren();
+    }
+  }
 }
 
 function createEventId() {
@@ -640,43 +986,300 @@ function createEventId() {
 async function markStudentProgressCompleted() {
   const now = Date.now();
   const elapsed = Math.max(0, Math.floor((now - sessionStartedAt) / 1000));
-  const updates = {
-    [`sessions/${currentPin}/status`]: 'COMPLETED',
-    [`sessions/${currentPin}/is_completed`]: true,
-    [`sessions/${currentPin}/completed_at`]: now,
-    [`sessions/${currentPin}/time_taken`]: elapsed,
-    [`sessions/${currentPin}/score`]: userScore,
-    [`sessions/${currentPin}/streak`]: currentStreak,
-    [`sessions/${currentPin}/bestStreak`]: maxStreak,
-    [`sessions/${currentPin}/last_updated`]: now
-  };
-
   try {
-    await update(ref(database, `PLAYER_PROGRESS/${userId}`), updates);
+    const progressRef = ref(database, `PLAYER_PROGRESS/${userId}`);
+    const transaction = await runTransaction(progressRef, (current) => {
+      const progress = current || {};
+      progress.sessions = progress.sessions || {};
+      const session = progress.sessions[currentPin] || {};
+      session.status = 'COMPLETED';
+      session.is_completed = true;
+      session.completed_at = now;
+      session.time_taken = elapsed;
+      session.score = userScore;
+      session.streak = currentStreak;
+      session.bestStreak = Math.max(Number(session.bestStreak) || 0, maxStreak);
+      session.total_questions = Number(session.total_questions) || originalQuestions.length;
+      session.last_updated = now;
+
+      if (isRetryRound && !retryHadWrong) {
+        session.retry_round_ids = session.retry_round_ids || {};
+        if (!session.retry_round_ids[retryRoundId]) {
+          session.retry_round_ids[retryRoundId] = true;
+          session.retry_rounds_completed = (Number(session.retry_rounds_completed) || 0) + 1;
+          progress.retry_rounds_completed = (Number(progress.retry_rounds_completed) || 0) + 1;
+        }
+      }
+
+      progress.highest_streak = Math.max(Number(progress.highest_streak) || 0, maxStreak);
+      progress.sessions[currentPin] = session;
+      progress.badges = evaluateBadgeProgress(progress);
+      return progress;
+    });
+    originalSessionCompleted = true;
+    if (transaction.committed) announceBadgeUpgrades(transaction.snapshot.val()?.badges || {});
+
+    const session = transaction.snapshot.val()?.sessions?.[currentPin] || {};
     await update(ref(database, `GAME_SESSIONS/${currentPin}/players/${userId}/progress`), {
       status: 'COMPLETED',
       is_completed: true,
       completed_at: now,
-      time_taken: elapsed
+      time_taken: elapsed,
+      total_questions: originalQuestions.length,
+      total_attempts: Number(session.total_attempts) || 0,
+      correct_attempts: Number(session.correct_attempts) || 0,
+      completed_questions: Number(session.completed_questions) || 0
     });
   } catch (err) {
     console.error('Ralat menamatkan progress pelajar:', err);
   }
 }
 
+function rankPlayers(players) {
+  const rows = Object.entries(players || {});
+  rows.sort(([, left], [, right]) => (
+      (Number(right.score) || 0) - (Number(left.score) || 0)
+      || (Number(right.progress?.correct_attempts) || 0) - (Number(left.progress?.correct_attempts) || 0)
+      || (Number(left.progress?.time_taken) || Number.MAX_SAFE_INTEGER)
+        - (Number(right.progress?.time_taken) || Number.MAX_SAFE_INTEGER)
+      || String(left.name || '').localeCompare(String(right.name || ''))
+    ));
+  return rows.findIndex(([playerId]) => playerId === userId) + 1;
+}
+
+function handleFinalSessionRanking(players) {
+  const playerEntries = Object.values(players);
+  const allFinished = playerEntries.length > 0 && playerEntries.every((player) => (
+    player?.progress?.is_completed === true || player?.progress?.status === 'COMPLETED'
+  ));
+  if (!allFinished) return;
+
+  const finalRank = rankPlayers(players);
+  if (finalRank === 1) {
+    recordFirstPlace().catch((error) => console.error('Unable to save the session first-place badge:', error));
+  }
+  if (!summaryDisplayed) return;
+  const summaryMeta = mechanismContainer.querySelector('.game-summary-meta');
+  if (summaryMeta) {
+    const rankText = finalRank > 0 ? ` · Final session rank: #${finalRank}` : '';
+    summaryMeta.textContent = `Best streak: ${maxStreak} · ${summaryPerfectRun ? '100% accuracy' : 'Keep practising to improve your accuracy'}${rankText}`;
+  }
+  if (!confettiPlayed && (summaryPerfectRun || finalRank <= 3)) {
+    confettiPlayed = true;
+    burstConfetti();
+  }
+}
+
+async function getPlayerRanking() {
+  try {
+    const snapshot = await get(ref(database, `GAME_SESSIONS/${currentPin}/players`));
+    const players = snapshot.val() || {};
+    const playerEntries = Object.values(players);
+    const allFinished = playerEntries.length > 0 && playerEntries.every((player) => (
+      player?.progress?.is_completed === true || player?.progress?.status === 'COMPLETED'
+    ));
+    return { rank: rankPlayers(players), allFinished };
+  } catch (error) {
+    console.error('Unable to calculate the final session rank:', error);
+    return { rank: null, allFinished: false };
+  }
+}
+
+async function recordFirstPlace() {
+  if (sessionFirstPlaceRecorded) return;
+  sessionFirstPlaceRecorded = true;
+  const progressRef = ref(database, `PLAYER_PROGRESS/${userId}`);
+  try {
+    const transaction = await runTransaction(progressRef, (current) => {
+      const progress = current || {};
+      progress.competitive = progress.competitive || {};
+      progress.competitive.first_place_sessions = progress.competitive.first_place_sessions || {};
+      if (!progress.competitive.first_place_sessions[currentPin]) {
+        progress.competitive.first_place_sessions[currentPin] = true;
+      }
+      progress.competitive.first_place_count = Object.keys(progress.competitive.first_place_sessions).length
+        + Object.keys(progress.competitive.first_place_classes || {}).length;
+      progress.badges = evaluateBadgeProgress(progress);
+      return progress;
+    });
+    if (transaction.committed) announceBadgeUpgrades(transaction.snapshot.val()?.badges || {});
+  } catch (error) {
+    sessionFirstPlaceRecorded = false;
+    throw error;
+  }
+}
+
+function burstConfetti() {
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const canvas = document.createElement('canvas');
+  canvas.className = 'confetti-canvas';
+  canvas.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(canvas);
+  const context = canvas.getContext('2d');
+  if (!context) {
+    canvas.remove();
+    return;
+  }
+
+  const scale = window.devicePixelRatio || 1;
+  canvas.width = window.innerWidth * scale;
+  canvas.height = window.innerHeight * scale;
+  context.scale(scale, scale);
+  const colors = ['#fbbf24', '#38bdf8', '#a78bfa', '#34d399', '#fb7185'];
+  const particles = Array.from({ length: 110 }, () => ({
+    x: window.innerWidth / 2,
+    y: window.innerHeight * 0.3,
+    vx: (Math.random() - 0.5) * 11,
+    vy: -Math.random() * 10 - 2,
+    gravity: 0.22 + Math.random() * 0.12,
+    size: 3 + Math.random() * 5,
+    color: colors[Math.floor(Math.random() * colors.length)],
+    rotation: Math.random() * Math.PI,
+    spin: (Math.random() - 0.5) * 0.18
+  }));
+  let frame = 0;
+  const drawFrame = () => {
+    context.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    particles.forEach((particle) => {
+      particle.x += particle.vx;
+      particle.y += particle.vy;
+      particle.vy += particle.gravity;
+      particle.rotation += particle.spin;
+      context.save();
+      context.translate(particle.x, particle.y);
+      context.rotate(particle.rotation);
+      context.fillStyle = particle.color;
+      context.fillRect(-particle.size / 2, -particle.size / 2, particle.size, particle.size * 1.8);
+      context.restore();
+    });
+    frame++;
+    if (frame < 90) requestAnimationFrame(drawFrame);
+    else canvas.remove();
+  };
+  requestAnimationFrame(drawFrame);
+}
+
 function finishGame() {
   stopCurrentMechanism();
   updateMissionProgress(compiledQuestions.length);
   playGameSound('complete');
-  markStudentProgressCompleted();
-  mechanismContainer.innerHTML = `
-    <div style="text-align: center; padding: 30px; background: #0f172a; border-radius: 12px; border: 1px solid #1e293b;">
-      <h1 style="color: #10b981;">🎉 MISSION COMPLETE!</h1>
-      <p style="font-size: 20px; color: #cbd5e1; margin-top: 10px;">Final score: <strong style="color: #38bdf8;">${userScore} PTS</strong></p>
-      <p style="font-size: 14px; color: #94a3b8; margin-top: 8px;">Best streak: ${maxStreak} ${maxStreak === 1 ? 'answer' : 'answers'}</p>
-      <p style="font-size: 15px; color: #a7f3d0; margin-top: 16px;">Every challenge makes you a stronger coder. Ready for another run?</p>
-      <button onclick="window.location.href='student-dashboard.html'" class="btn btn-primary" style="margin-top: 20px; padding: 10px 24px; cursor: pointer;">Back to Dashboard</button>
-    </div>
-  `;
+  markStudentProgressCompleted().then(async () => {
+    const ranking = await getPlayerRanking();
+    if (ranking.allFinished && ranking.rank === 1) {
+      try {
+        await recordFirstPlace();
+      } catch (error) {
+        console.error('Unable to save the first-place badge progress:', error);
+      }
+    }
+
+    const progressSnapshot = await get(ref(database, `PLAYER_PROGRESS/${userId}/sessions/${currentPin}`))
+      .catch((error) => {
+        console.error('Unable to load final session accuracy:', error);
+        return null;
+      });
+    const sessionProgress = progressSnapshot?.val() || {};
+    const attempts = Number(sessionProgress.total_attempts) || 0;
+    const perfectRun = attempts > 0 && Number(sessionProgress.correct_attempts) === attempts;
+    summaryPerfectRun = !isRetryRound && perfectRun;
+    if (summaryPerfectRun || (ranking.allFinished && ranking.rank !== null && ranking.rank <= 3)) {
+      confettiPlayed = true;
+      burstConfetti();
+    }
+    renderGameSummary(ranking.rank, perfectRun);
+  }).catch((error) => {
+    console.error('Unable to finish the game summary:', error);
+    renderGameSummary(null, false);
+  });
   clearFeedback();
+}
+
+function getCorrectAnswerText(question) {
+  if (question.correct_answer !== undefined && question.correct_answer !== null) return String(question.correct_answer);
+  if (question.correct_option_index !== undefined && question.options?.[Number(question.correct_option_index)] !== undefined) {
+    return String(question.options[Number(question.correct_option_index)]);
+  }
+  if (question.correct_fix) return `Line ${question.bug_line || 'unknown'}: ${question.correct_fix}`;
+  if (Array.isArray(question.correct_order)) return question.correct_order.join(' → ');
+  if (Array.isArray(question.correct_items)) return question.correct_items.join(', ');
+  return 'Correct answer unavailable in this question.';
+}
+
+function renderGameSummary(rank, perfectRun) {
+  summaryDisplayed = true;
+  mechanismContainer.replaceChildren();
+  const summary = document.createElement('section');
+  summary.className = 'game-summary';
+  const heading = document.createElement('h1');
+  heading.textContent = isRetryRound ? 'Recovery round complete' : '🎉 Mission complete!';
+  const score = document.createElement('p');
+  score.className = 'game-summary-score';
+  score.textContent = `Final score: ${userScore} PTS`;
+  const performance = document.createElement('p');
+  performance.className = 'game-summary-meta';
+  performance.textContent = `Best streak: ${maxStreak} · ${perfectRun ? '100% accuracy' : 'Keep practising to improve your accuracy'}${rank ? ` · Session rank: #${rank}` : ''}`;
+  summary.append(heading, score, performance);
+
+  const review = document.createElement('section');
+  review.className = 'mistake-review';
+  const reviewHeading = document.createElement('h2');
+  reviewHeading.textContent = 'Mistake review';
+  review.appendChild(reviewHeading);
+
+  if (!sessionMistakes.size) {
+    const empty = document.createElement('p');
+    empty.textContent = 'No incorrect answers to review. Excellent work!';
+    review.appendChild(empty);
+  } else {
+    sessionMistakes.forEach((mistake) => {
+      const card = document.createElement('article');
+      card.className = 'mistake-review-card';
+      const question = document.createElement('strong');
+      question.textContent = mistake.questionData.question_text
+        || mistake.questionData.instruction
+        || mistake.questionData.question_template
+        || 'Question';
+      const answers = document.createElement('div');
+      answers.className = 'mistake-review-answers';
+      const submitted = document.createElement('p');
+      submitted.textContent = `Your answer: ${String(mistake.submittedAnswer)}`;
+      const correct = document.createElement('p');
+      correct.textContent = `Correct answer: ${getCorrectAnswerText(mistake.questionData)}`;
+      answers.append(submitted, correct);
+      card.append(question, answers);
+      review.appendChild(card);
+    });
+  }
+  summary.appendChild(review);
+
+  if (sessionMistakes.size && (!isRetryRound || retryHadWrong)) {
+    const retryButton = document.createElement('button');
+    retryButton.type = 'button';
+    retryButton.className = 'btn btn-primary retry-missed-button';
+    retryButton.textContent = 'Retry Missed Questions';
+    retryButton.addEventListener('click', () => {
+      const missedQuestions = [...sessionMistakes.values()].map((mistake) => mistake.questionObject);
+      if (!missedQuestions.length) return;
+      isRetryRound = true;
+      retryHadWrong = false;
+      retryRoundId = createEventId();
+      compiledQuestions = missedQuestions;
+      currentIndex = 0;
+      updateMissionProgress(0);
+      loadQuestion(currentIndex);
+    });
+    summary.appendChild(retryButton);
+  } else if (isRetryRound && !retryHadWrong) {
+    const recovered = document.createElement('p');
+    recovered.className = 'recovery-success';
+    recovered.textContent = 'All missed questions were answered correctly. Never Give Up progress updated!';
+    summary.appendChild(recovered);
+  }
+
+  const dashboardButton = document.createElement('a');
+  dashboardButton.className = 'btn btn-outline';
+  dashboardButton.href = 'student-dashboard.html';
+  dashboardButton.textContent = 'Back to Dashboard';
+  summary.appendChild(dashboardButton);
+  mechanismContainer.appendChild(summary);
 }
