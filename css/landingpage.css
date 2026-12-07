@@ -5,7 +5,19 @@
    ========================================================================== */
 
 /* Design tokens */
-:root {
+:root,
+:root[data-maze-theme="dark"] {
+  color-scheme: dark;
+  --bg-page: #0b0a14;
+  --bg-card: #161522;
+  --bg-elevated: #1e1d2c;
+  --border-subtle: #3a3650;
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+  --accent-soft: rgba(168, 85, 247, 0.14);
+  --purple: #7e22ce;
+  --purple-deep: #6b21a8;
+  --sky: #c084fc;
   --bg: var(--bg-page);
   --bg-secondary: var(--bg-card);
   --surface: var(--bg-card);
@@ -14,11 +26,36 @@
   --text-muted: var(--text-secondary);
   --primary: var(--purple);
   --primary-hover: var(--purple-deep);
-  --accent: #c084fc;
+  --accent: var(--purple);
   --accent-glow: rgba(192, 132, 252, 0.35);
   --success: #86efac;
   --radius-md: 14px;
   --transition: 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+html[data-maze-theme="light"] {
+  color-scheme: light;
+  --bg-page: #f1f5f9;
+  --bg-card: #ffffff;
+  --bg-elevated: #f8fafc;
+  --border-subtle: #cbd5e1;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --accent-soft: rgba(126, 34, 206, 0.1);
+  --purple: #6d28d9;
+  --purple-deep: #5b21b6;
+  --sky: #0369a1;
+  --bg: var(--bg-page);
+  --bg-secondary: var(--bg-card);
+  --surface: var(--bg-card);
+  --surface-border: var(--border-subtle);
+  --text: var(--text-primary);
+  --text-muted: var(--text-secondary);
+  --primary: var(--purple);
+  --primary-hover: var(--purple-deep);
+  --accent: var(--purple);
+  --accent-glow: rgba(109, 40, 217, 0.24);
+  --success: #047857;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
