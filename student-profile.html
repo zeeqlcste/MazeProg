@@ -9,116 +9,200 @@
   <script defer src="js/site-toolbar.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
-    body { background: #090d16; color: #fff; min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 20px; }
-    
-    .profile-card { width: 100%; max-width: 550px; background: #111827; border: 1px solid #1f2937; border-radius: 16px; padding: 28px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.5); }
-    .header-title { font-size: 20px; font-weight: 700; color: #f3f4f6; text-align: center; margin-bottom: 20px; text-transform: uppercase; }
-    
-    /* Area Drag & Drop Gambar Avatar */
-    .avatar-wrapper { position: relative; width: 120px; height: 120px; margin: 0 auto 20px; text-align: center; cursor: pointer; }
-    .avatar-img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 3px solid #3b82f6; box-shadow: 0 0 12px rgba(59, 130, 246, 0.4); transition: 0.2s; }
-    
+    body { display: block; min-height: 100vh; padding: 92px 20px 36px; background: var(--bg-page); color: var(--text-primary); }
+
+    .profile-page {
+      width: min(580px, 100%);
+      margin: 24px auto;
+      font-family: Inter, Poppins, system-ui, sans-serif;
+    }
+    .profile-card {
+      width: 100%;
+      min-width: 0;
+      padding: 32px;
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      background: var(--bg-card);
+      box-shadow: 0 18px 48px rgba(0, 0, 0, .22);
+    }
+    .profile-page .header-title { margin-bottom: 20px; color: var(--text); font-family: Inter, Poppins, system-ui, sans-serif; font-size: 22px; font-weight: 700; text-align: center; }
+    .profile-identity { display: grid; justify-items: center; gap: 8px; text-align: center; }
+    .avatar-wrapper { position: relative; width: 108px; height: 108px; margin: 0 auto 4px; cursor: pointer; }
+    .profile-page .avatar-img { display: block; width: 100%; height: 100%; border: 3px solid #a855f7; border-radius: 50%; object-fit: cover; box-shadow: 0 0 16px rgba(168, 85, 247, .28); transition: transform .2s ease, border-color .2s ease; }
     .avatar-overlay {
-      position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-      border-radius: 50%; background: rgba(0, 0, 0, 0.6);
+      position: absolute; inset: 0;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      opacity: 0; transition: opacity 0.2s; color: #fff; font-size: 11px; text-align: center; padding: 8px;
+      padding: 8px; border-radius: 50%; background: rgba(0, 0, 0, .6);
+      color: #fff; font-size: 11px; text-align: center; opacity: 0; transition: opacity .2s;
     }
     .avatar-wrapper:hover .avatar-overlay, .avatar-wrapper.dragover .avatar-overlay { opacity: 1; }
-    .avatar-wrapper.dragover .avatar-img { border-color: #10b981; transform: scale(1.05); }
+    .avatar-wrapper.dragover .avatar-img { border-color: #22d3ee; transform: scale(1.04); }
+    .profile-identity-name { color: var(--text); font-family: Inter, Poppins, system-ui, sans-serif; font-size: 22px; font-weight: 700; overflow-wrap: anywhere; }
+    .equipped-badges-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; margin-top: 10px; }
+    .equipped-badges-list { display: contents; }
+    .equipped-badge-pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border: 1px solid rgba(245, 158, 11, .38); border-radius: 999px; background: var(--accent-soft); color: var(--text-primary); font-size: 11px; font-weight: 700; }
+    .equipped-badge-symbol { font-size: 13px; line-height: 1; }
+    .equipped-badges-empty { color: var(--muted); font-size: 11px; }
+    .profile-identity-email { margin-top: 4px; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+    .badge-picker-trigger { padding: 6px 10px; border: 1px solid rgba(168, 85, 247, .55); border-radius: 999px; background: rgba(168, 85, 247, .1); color: #c084fc; font: inherit; font-size: 11px; font-weight: 700; cursor: pointer; transition: background .2s, border-color .2s; }
+    .badge-picker-trigger:hover { border-color: #c084fc; background: rgba(168, 85, 247, .18); }
+    .profile-divider { margin: 24px 0; border: 0; border-top: 1px solid var(--border-subtle); }
 
-    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .form-group { text-align: left; margin-bottom: 12px; }
-    .form-group label { display: block; font-size: 12px; color: #9ca3af; margin-bottom: 4px; font-weight: 500; }
-    .form-control { width: 100%; background: #030712; border: 1px solid #1f2937; padding: 10px; border-radius: 8px; color: #fff; font-size: 13px; outline: none; }
-    .form-control:focus { border-color: #3b82f6; box-shadow: 0 0 6px rgba(59, 130, 246, 0.3); }
-    .form-control:disabled { opacity: 0.5; cursor: not-allowed; background: #111827; }
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 12px; }
+    .form-group { min-width: 0; margin-bottom: 0; text-align: left; }
+    .form-group label { display: block; margin-bottom: 6px; color: var(--muted); font-size: 12px; font-weight: 600; }
+    .form-control { width: 100%; padding: 11px 12px; border: 1px solid var(--border-subtle); border-radius: 9px; outline: none; background: var(--bg-elevated); color: var(--text-primary); font-size: 13px; }
+    .form-control:focus { border-color: #a855f7; box-shadow: 0 0 0 3px rgba(168, 85, 247, .14); }
+    .form-control:disabled { cursor: not-allowed; opacity: .62; background: var(--surface-raised, #1e1d2c); }
+    .profile-page .btn-save { width: 100%; margin-top: 18px; padding: 13px; border: 0; border-radius: 10px; background: var(--purple-deep); color: #fff; font-size: 14px; font-weight: 600; cursor: pointer; transition: background .2s, transform .2s; }
+    .profile-page .btn-save:hover { background: var(--purple); transform: translateY(-1px); }
 
-    .btn-save { width: 100%; background: #10b981; border: none; padding: 12px; color: #fff; font-weight: bold; border-radius: 8px; cursor: pointer; font-size: 14px; margin-top: 10px; }
-    .btn-save:hover { background: #059669; }
-    
-    .btn-logout { width: 100%; background: #ef4444; border: none; padding: 10px; color: #fff; font-weight: 600; border-radius: 8px; cursor: pointer; font-size: 13px; margin-top: 12px; }
-    .btn-logout:hover { background: #dc2626; }
-    .badge-gallery { margin: 24px 0 8px; padding-top: 20px; border-top: 1px solid #334155; }
-    .badge-gallery h3 { margin-bottom: 5px; font-size: 17px; }
-    .badge-gallery > p { margin-bottom: 14px; color: #94a3b8; font-size: 12px; line-height: 1.5; }
-    .badge-guide-link { display: inline-flex; margin: -4px 0 14px; color: #7dd3fc; font-size: 12px; font-weight: 700; text-decoration: none; }
+    .badge-picker-modal {
+      --bg-card: var(--surface, #161522);
+      --border-subtle: var(--line, #3a3650);
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      padding: 18px;
+      background: rgba(0, 0, 0, .72);
+      backdrop-filter: blur(6px);
+    }
+    html[data-maze-theme="light"] .badge-picker-modal {
+      --bg-card: #ffffff;
+      --border-subtle: #cbd5e1;
+      background: rgba(0, 0, 0, .72) !important;
+    }
+    .badge-picker-modal[hidden] { display: none; }
+    body.badge-picker-open { overflow: hidden; }
+    .badge-picker-dialog {
+      width: min(640px, 100%);
+      max-height: 82vh;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 24px;
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      background: var(--bg-card);
+      box-shadow: 0 18px 48px rgba(0, 0, 0, .22);
+    }
+    .badge-picker-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+    .badge-picker-header h2 { color: var(--text); font-family: Inter, Poppins, system-ui, sans-serif; font-size: 22px; font-weight: 700; }
+    .badge-equipped-count { display: inline-flex; margin-top: 6px; padding: 5px 9px; border: 1px solid rgba(245, 158, 11, .38); border-radius: 999px; background: var(--accent-soft); color: var(--text-primary); font-size: 11px; font-weight: 700; }
+    .badge-picker-close { display: grid; flex: 0 0 36px; width: 36px; height: 36px; place-items: center; border: 1px solid var(--border-subtle); border-radius: 10px; background: transparent; color: var(--text); font-size: 23px; line-height: 1; cursor: pointer; }
+    .badge-picker-close:hover { border-color: #a855f7; color: #c084fc; }
+    .badge-guide-link { display: inline-flex; margin: 0 0 18px; color: #7dd3fc; font-size: 12px; font-weight: 700; text-decoration: none; }
     .badge-guide-link:hover { text-decoration: underline; }
-    .badge-gallery-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
-    .badge-gallery-card { display: flex; align-items: flex-start; gap: 10px; padding: 12px; border: 1px solid #374151; border-radius: 10px; background: #0b1329; }
-    .badge-gallery-card.is-locked { filter: grayscale(1); opacity: .58; }
-    .badge-gallery-card.tier-bronze { border-color: #b7794b; box-shadow: 0 0 10px rgba(183,121,75,.18); }
-    .badge-gallery-card.tier-silver { border-color: #cbd5e1; box-shadow: 0 0 12px rgba(203,213,225,.2); }
-    .badge-gallery-card.tier-gold { border-color: #fbbf24; box-shadow: 0 0 15px rgba(251,191,36,.24); }
-    .badge-gallery-card.tier-platinum { border-color: #67e8f9; box-shadow: 0 0 18px rgba(103,232,249,.3); }
-    .badge-emblem { display: grid; place-items: center; flex: 0 0 34px; width: 34px; height: 34px; border-radius: 50%; background: #1e293b; font-size: 18px; }
+    .badge-gallery-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .badge-gallery-card { display: flex; min-width: 0; align-items: flex-start; gap: 12px; padding: 15px; border: 1px solid var(--border-subtle); border-radius: 12px; background: var(--surface-raised, #1e1d2c); transition: border-color .2s, background .2s; }
+    .badge-gallery-card:not(.is-locked) { border-color: rgba(245, 158, 11, .65) !important; background: rgba(245, 158, 11, .08) !important; opacity: 1; }
+    .badge-gallery-card.is-locked { filter: none; opacity: .55; }
+    .badge-gallery-card:has(.badge-equip:checked) { border-color: rgba(168, 85, 247, .82) !important; background: rgba(168, 85, 247, .12) !important; }
+    html[data-maze-theme="light"] .badge-picker-modal .badge-gallery-card:not(.is-locked) { border-color: rgba(245, 158, 11, .65) !important; background: rgba(245, 158, 11, .08) !important; }
+    html[data-maze-theme="light"] .badge-picker-modal .badge-gallery-card:has(.badge-equip:checked) { border-color: rgba(168, 85, 247, .82) !important; background: rgba(168, 85, 247, .12) !important; }
+    .badge-emblem { display: grid; flex: 0 0 38px; width: 38px; height: 38px; place-items: center; border-radius: 50%; background: rgba(148, 163, 184, .14); font-size: 19px; }
     .badge-gallery-copy { min-width: 0; flex: 1; }
     .badge-gallery-copy strong, .badge-gallery-copy small { display: block; }
-    .badge-gallery-copy small { margin-top: 4px; color: #94a3b8; font-size: 10px; line-height: 1.4; }
-    .badge-equip { accent-color: #38bdf8; margin-top: 3px; }
-    @media (max-width: 620px) { .profile-card { padding: 22px 16px; } }
+    .badge-gallery-copy strong { color: var(--text); font-size: 13px; line-height: 1.35; }
+    .badge-gallery-copy small { margin-top: 5px; color: var(--muted); font-size: 11px; line-height: 1.45; }
+    .badge-equip { flex: 0 0 auto; width: 17px; height: 17px; margin-top: 3px; accent-color: #a855f7; }
+    .badge-picker-footer { display: flex; justify-content: flex-end; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border-subtle); }
+    .badge-picker-done { min-width: 100px; padding: 10px 18px; border: 0; border-radius: 10px; background: var(--purple-deep); color: #fff; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .badge-picker-done:hover { background: var(--purple); }
+    @media (max-width: 620px) {
+      body { padding-right: 14px; padding-left: 14px; }
+      .profile-card { padding: 24px 18px; }
+      .badge-picker-modal { padding: 10px; }
+      .badge-picker-dialog { padding: 20px 16px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .badge-gallery-grid { grid-template-columns: 1fr; }
+    }
+    html[data-maze-theme="light"] .badge-picker-modal .badge-guide-link { color: #0369a1; }
   </style>
 </head>
 <body>
 
-  <div class="profile-card">
-    <h2 class="header-title">Student Profile</h2>
+  <main class="profile-page">
+    <section class="profile-card" aria-label="Student Profile">
+      <h2 class="header-title">Student Profile</h2>
 
-    <!-- Avatar Drag and Drop Zone -->
-    <div class="avatar-wrapper" id="avatarDropZone" title="Click or drag an image here">
-      <img id="profilePreview" class="avatar-img" src="https://via.placeholder.com/120" alt="Avatar Preview">
-      <div class="avatar-overlay">
-        <span>📷 Click or drag an image</span>
-      </div>
-      <!-- Hidden File Input -->
-      <input type="file" id="fileInput" accept="image/*" style="display: none;">
-    </div>
-
-    <form id="profileForm">
-      <div class="form-grid">
-        <div class="form-group">
-          <label for="nameInput">Full Name</label>
-          <input type="text" id="nameInput" class="form-control" required placeholder="Enter your name">
+      <div class="profile-identity">
+        <div class="avatar-wrapper" id="avatarDropZone" title="Click or drag an image here">
+          <img id="profilePreview" class="avatar-img" src="https://via.placeholder.com/120" alt="Avatar Preview">
+          <div class="avatar-overlay">
+            <span>📷 Click or drag an image</span>
+          </div>
+          <input type="file" id="fileInput" accept="image/*" style="display: none;">
         </div>
-
-        <div class="form-group">
-          <label for="emailInput">Email (Read-only)</label>
-          <input type="email" id="emailInput" class="form-control" disabled placeholder="Email address">
+        <p class="profile-identity-name">Student</p>
+        <div class="equipped-badges-row">
+          <div class="equipped-badges-list" aria-live="polite">
+            <span class="equipped-badges-empty">No badges equipped yet</span>
+          </div>
+          <button class="badge-picker-trigger" type="button" aria-haspopup="dialog" aria-controls="badgePickerModal">+ Add Badges</button>
         </div>
-
-        <div class="form-group">
-          <label for="facultyInput">Faculty</label>
-          <input type="text" id="facultyInput" class="form-control" placeholder="e.g. FSKM">
-        </div>
-
-        <div class="form-group">
-          <label for="courseInput">Course</label>
-          <input type="text" id="courseInput" class="form-control" placeholder="e.g. CS110">
-        </div>
-
-        <div class="form-group">
-          <label for="classInput">Class</label>
-          <input type="text" id="classInput" class="form-control" placeholder="e.g. A">
-        </div>
-
-        <div class="form-group">
-          <label for="semesterInput">Semester</label>
-          <input type="text" id="semesterInput" class="form-control" placeholder="e.g. 6">
-        </div>
+        <p class="profile-identity-email">Loading email…</p>
       </div>
 
-      <button type="submit" class="btn-save">Save Profile Changes</button>
-    </form>
+      <hr class="profile-divider">
 
-    <section class="badge-gallery" aria-labelledby="badgeGalleryTitle">
-      <h3 id="badgeGalleryTitle">Badge Gallery</h3>
-      <p>Earn badges in games and choose up to three to show beside your name in session rooms.</p>
+      <form id="profileForm">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="nameInput">Full Name</label>
+            <input type="text" id="nameInput" class="form-control" required placeholder="Enter your name">
+          </div>
+
+          <div class="form-group">
+            <label for="emailInput">Email (Read-only)</label>
+            <input type="email" id="emailInput" class="form-control" disabled placeholder="Email address">
+          </div>
+
+          <div class="form-group">
+            <label for="facultyInput">Faculty</label>
+            <input type="text" id="facultyInput" class="form-control" placeholder="e.g. FSKM">
+          </div>
+
+          <div class="form-group">
+            <label for="courseInput">Course</label>
+            <input type="text" id="courseInput" class="form-control" placeholder="e.g. CS110">
+          </div>
+
+          <div class="form-group">
+            <label for="classInput">Class</label>
+            <input type="text" id="classInput" class="form-control" placeholder="e.g. A">
+          </div>
+
+          <div class="form-group">
+            <label for="semesterInput">Semester</label>
+            <input type="text" id="semesterInput" class="form-control" placeholder="e.g. 6">
+          </div>
+        </div>
+
+        <button type="submit" class="btn-save">Save Profile Changes</button>
+      </form>
+    </section>
+  </main>
+
+  <div id="badgePickerModal" class="badge-picker-modal" hidden>
+    <section class="badge-picker-dialog" role="dialog" aria-modal="true" aria-labelledby="badgeGalleryTitle">
+      <header class="badge-picker-header">
+        <div>
+          <h2 id="badgeGalleryTitle">Choose Display Badges</h2>
+          <span class="badge-equipped-count" aria-live="polite">Selected: 0 / 3</span>
+        </div>
+        <button class="badge-picker-close" type="button" aria-label="Close badge picker">×</button>
+      </header>
       <a class="badge-guide-link" href="student-badges.html">View all badges and how to earn them →</a>
       <div id="badgeGallery" class="badge-gallery-grid" aria-live="polite">
         <p>Loading badges...</p>
       </div>
+      <footer class="badge-picker-footer">
+        <button class="badge-picker-done" type="button">Done</button>
+      </footer>
     </section>
-
   </div>
 
   <script type="module" src="js/student-profile.js"></script>

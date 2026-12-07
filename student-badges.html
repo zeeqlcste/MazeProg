@@ -12,52 +12,52 @@
     .badges-header { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; flex-wrap: wrap; margin-bottom: 22px; }
     .badges-eyebrow { margin: 0 0 7px; color: #7dd3fc; font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
     .badges-header h1 { margin: 0 0 7px; font-size: clamp(27px, 3vw, 36px); }
-    .badges-header p:last-child { max-width: 700px; margin: 0; color: #94a3b8; line-height: 1.6; }
+    .badges-header p:last-child { max-width: 700px; margin: 0; color: var(--text-secondary); line-height: 1.6; }
     .badge-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 22px; }
-    .badge-summary-card { padding: 16px 18px; border: 1px solid #334155; border-radius: 12px; background: linear-gradient(145deg, rgba(30, 41, 59, .94), rgba(17, 24, 39, .9)); }
-    .badge-summary-card span { display: block; color: #94a3b8; font-size: 12px; }
-    .badge-summary-card strong { display: block; margin-top: 6px; color: #f8fafc; font-size: 24px; }
-    .badge-guide { margin-bottom: 20px; padding: 15px 18px; border: 1px solid rgba(56, 189, 248, .25); border-radius: 11px; background: rgba(14, 165, 233, .08); color: #cbd5e1; font-size: 13px; line-height: 1.6; }
+    .badge-summary-card { padding: 16px 18px; border: 1px solid var(--border-subtle); border-radius: 12px; background: var(--bg-card); }
+    .badge-summary-card span { display: block; color: var(--text-secondary); font-size: 12px; }
+    .badge-summary-card strong { display: block; margin-top: 6px; color: var(--text-primary); font-size: 24px; }
+    .badge-guide { margin-bottom: 20px; padding: 15px 18px; border: 1px solid rgba(56, 189, 248, .25); border-radius: 11px; background: rgba(14, 165, 233, .08); color: var(--text-secondary); font-size: 13px; line-height: 1.6; }
     .badge-guide strong { color: #e0f2fe; }
     .badge-controls { display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
-    .badge-controls label { display: grid; gap: 6px; color: #94a3b8; font-size: 12px; font-weight: 700; }
-    .badge-controls input, .badge-controls select { min-height: 42px; min-width: 210px; padding: 9px 11px; border: 1px solid #334155; border-radius: 8px; background: #0f172a; color: #f8fafc; font: inherit; }
+    .badge-controls label { display: grid; gap: 6px; color: var(--text-secondary); font-size: 12px; font-weight: 700; }
+    .badge-controls input, .badge-controls select { min-height: 42px; min-width: 210px; padding: 9px 11px; border: 1px solid var(--border-subtle); border-radius: 8px; background: var(--bg-elevated); color: var(--text-primary); font: inherit; }
     .badge-controls input:focus-visible, .badge-controls select:focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; }
-    #badgeResultsStatus { min-height: 20px; margin: 0 0 12px; color: #94a3b8; font-size: 12px; }
+    #badgeResultsStatus { min-height: 20px; margin: 0 0 12px; color: var(--text-secondary); font-size: 12px; }
     .badge-catalog { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 14px; }
-    .achievement-card { min-width: 0; padding: 17px; border: 1px solid #334155; border-radius: 13px; background: linear-gradient(150deg, #111827, #0b1329); }
+    .achievement-card { min-width: 0; padding: 17px; border: 1px solid var(--border-subtle); border-radius: 13px; background: var(--bg-card); }
     .achievement-card.is-locked { border-color: #374151; }
     .achievement-card.tier-bronze { border-color: #b7794b; box-shadow: 0 0 14px rgba(183, 121, 75, .12); }
     .achievement-card.tier-silver { border-color: #cbd5e1; box-shadow: 0 0 14px rgba(203, 213, 225, .14); }
     .achievement-card.tier-gold { border-color: #fbbf24; box-shadow: 0 0 16px rgba(251, 191, 36, .16); }
     .achievement-card.tier-platinum { border-color: #67e8f9; box-shadow: 0 0 18px rgba(103, 232, 249, .18); }
     .achievement-heading { display: flex; align-items: flex-start; gap: 12px; }
-    .achievement-emblem { display: grid; width: 42px; height: 42px; flex: 0 0 42px; place-items: center; border: 1px solid #334155; border-radius: 50%; background: #1e293b; font-size: 21px; }
+    .achievement-emblem { display: grid; width: 42px; height: 42px; flex: 0 0 42px; place-items: center; border: 1px solid var(--border-subtle); border-radius: 50%; background: var(--bg-elevated); font-size: 21px; }
     .achievement-title { min-width: 0; flex: 1; }
-    .achievement-title h2 { margin: 0; color: #f8fafc; font-size: 17px; }
+    .achievement-title h2 { margin: 0; color: var(--text-primary); font-size: 17px; }
     .achievement-title p { margin: 4px 0 0; color: #7dd3fc; font-size: 11px; font-weight: 700; }
-    .achievement-state { margin-left: auto; padding: 4px 8px; border-radius: 999px; background: #1e293b; color: #cbd5e1; font-size: 10px; font-weight: 800; white-space: nowrap; }
+    .achievement-state { margin-left: auto; padding: 4px 8px; border-radius: 999px; background: var(--bg-elevated); color: var(--text-secondary); font-size: 10px; font-weight: 800; white-space: nowrap; }
     .achievement-card:not(.is-locked) .achievement-state { background: rgba(52, 211, 153, .12); color: #6ee7b7; }
-    .achievement-description { min-height: 40px; margin: 13px 0 12px; color: #cbd5e1; font-size: 13px; line-height: 1.55; }
-    .achievement-progress-copy { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 6px; color: #94a3b8; font-size: 11px; }
-    .achievement-progress-copy strong { color: #e2e8f0; text-align: right; }
-    .achievement-progress { height: 8px; overflow: hidden; border-radius: 999px; background: #1e293b; }
+    .achievement-description { min-height: 40px; margin: 13px 0 12px; color: var(--text-secondary); font-size: 13px; line-height: 1.55; }
+    .achievement-progress-copy { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 6px; color: var(--text-secondary); font-size: 11px; }
+    .achievement-progress-copy strong { color: var(--text-primary); text-align: right; }
+    .achievement-progress { height: 8px; overflow: hidden; border-radius: 999px; background: var(--bg-elevated); }
     .achievement-progress span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #0ea5e9, #67e8f9); transition: width .35s ease; }
     .achievement-card.is-locked .achievement-progress span { background: linear-gradient(90deg, #64748b, #94a3b8); }
     .achievement-next { margin: 6px 0 0; color: #7dd3fc; font-size: 11px; }
     .achievement-how { margin: 13px 0 8px; color: #e2e8f0; font-size: 12px; font-weight: 800; }
     .achievement-tiers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin: 0; padding: 0; list-style: none; }
-    .achievement-tier { display: flex; align-items: center; gap: 7px; padding: 8px; border: 1px solid #263449; border-radius: 8px; background: rgba(15, 23, 42, .75); }
+    .achievement-tier { display: flex; align-items: center; gap: 7px; padding: 8px; border: 1px solid var(--border-subtle); border-radius: 8px; background: var(--bg-elevated); }
     .achievement-tier.is-earned { border-color: rgba(52, 211, 153, .38); background: rgba(6, 78, 59, .22); }
     .achievement-tier-symbol { flex: 0 0 auto; font-size: 15px; }
     .achievement-tier-copy { min-width: 0; }
     .achievement-tier-copy strong, .achievement-tier-copy small { display: block; }
-    .achievement-tier-copy strong { color: #e2e8f0; font-size: 11px; }
-    .achievement-tier-copy small { margin-top: 3px; color: #94a3b8; font-size: 10px; line-height: 1.35; }
+    .achievement-tier-copy strong { color: var(--text-primary); font-size: 11px; }
+    .achievement-tier-copy small { margin-top: 3px; color: var(--text-secondary); font-size: 10px; line-height: 1.35; }
     .topic-checklist { display: grid; gap: 6px; margin-top: 12px; }
-    .topic-check { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 7px 9px; border: 1px solid #263449; border-radius: 7px; color: #94a3b8; font-size: 11px; }
+    .topic-check { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 7px 9px; border: 1px solid var(--border-subtle); border-radius: 7px; color: var(--text-secondary); font-size: 11px; }
     .topic-check.is-mastered { border-color: rgba(52, 211, 153, .32); color: #a7f3d0; }
-    .badge-empty { grid-column: 1 / -1; padding: 24px; border: 1px dashed #475569; border-radius: 10px; color: #94a3b8; text-align: center; }
+    .badge-empty { grid-column: 1 / -1; padding: 24px; border: 1px dashed var(--border-subtle); border-radius: 10px; color: var(--text-secondary); text-align: center; }
     @media (max-width: 700px) {
       .badge-summary { grid-template-columns: 1fr; gap: 8px; }
       .badge-summary-card { padding: 13px 15px; }

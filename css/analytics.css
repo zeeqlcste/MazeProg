@@ -3,18 +3,8 @@
    ========================================================================== */
 
 :root {
-  --bg-dark: #0b0f19;
-  --bg-card: rgba(18, 24, 38, 0.85);
-  --bg-card-hover: rgba(26, 35, 56, 0.95);
-  --bg-surface: #1e293b;
-  
-  --border-subtle: rgba(255, 255, 255, 0.08);
   --border-highlight: rgba(99, 102, 241, 0.3);
   --border-danger: rgba(239, 68, 68, 0.4);
-  
-  --text-main: #f8fafc;
-  --text-muted: #94a3b8;
-  --text-dark: #64748b;
 
   --accent-primary: #6366f1;
   --accent-primary-hover: #4f46e5;
@@ -43,6 +33,12 @@
 }
 
 body.analytics-body {
+  --bg-dark: var(--bg-page);
+  --bg-card-hover: var(--bg-elevated);
+  --bg-surface: var(--bg-elevated);
+  --text-main: var(--text-primary);
+  --text-muted: var(--text-secondary);
+  --text-dark: var(--text-secondary);
   font-family: var(--font-main);
   background-color: var(--bg-dark);
   color: var(--text-main);
@@ -540,7 +536,7 @@ body.analytics-body {
 }
 
 .modal-container {
-  background: #111827;
+  background: var(--bg-card);
   border: 1px solid var(--border-highlight);
   border-radius: var(--radius-lg);
   max-width: 680px;
@@ -658,7 +654,7 @@ body.analytics-body {
 }
 
 .logs-scroll-box {
-  background: #090d16;
+  background: var(--bg-elevated);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-sm);
   padding: 0.75rem;
@@ -699,7 +695,7 @@ body.analytics-body {
   display: flex;
   justify-content: flex-end;
   gap: 0.75rem;
-  background: rgba(0, 0, 0, 0.2);
+  background: var(--bg-elevated);
 }
 
 /* ================= RESPONSIVE ADAPTATIONS ================= */

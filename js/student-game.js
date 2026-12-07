@@ -51,6 +51,7 @@ const leaderboardCountdown = document.getElementById('leaderboardCountdown');
 const leaderboardContinueBtn = document.getElementById('leaderboardContinueBtn');
 const roomPinBadge = document.getElementById('roomPinBadge');
 const streakDisplay = document.getElementById('streakDisplay');
+const practiceModeBadge = document.querySelector('.practice-mode-badge');
 const gameThemes = ['cyberpunk', 'dungeon', 'space', 'forest'];
 let activeGameTheme = 'cyberpunk';
 
@@ -73,6 +74,8 @@ const MECHANISM_RULES = {
 let compiledQuestions = [];
 let currentIndex = 0;
 let userScore = 0;
+let officialScore = 0;
+let practiceScore = 0;
 let currentStreak = 0; // Streak sedang berjalan
 let maxStreak = 0; // Streak tertinggi dalam sesi ini
 let isSessionLoaded = false; // Elak soalan di-reset setiap kali DB kemaskini
@@ -94,6 +97,7 @@ let confettiPlayed = false;
 let summaryPerfectRun = false;
 let sessionFirstPlaceRecorded = false;
 let isRetryRound = false;
+let isPracticeRetry = false;
 let retryHadWrong = false;
 let retryRoundId = '';
 const sessionMistakes = new Map();
@@ -175,6 +179,7 @@ onValue(sessionRef, async (snapshot) => {
       scoreDisplay.textContent = `Score: ${userScore}`;
       updateStreakBadge();
       await initializeStudentProgress(player);
+      officialScore = userScore;
       scoreDisplay.textContent = `Score: ${userScore}`;
       loadQuestion(currentIndex);
     }
@@ -525,9 +530,13 @@ async function processResult(isCorrect, extra = {}) {
     const basePoints = rules.basePoints * correctCount;
     const timeRatio = currentTimeLimit > 0 ? Math.max(0, Math.min(1, timeLeft / currentTimeLimit)) : 0;
     earnedPoints = Math.round(basePoints * timeRatio);
-    userScore += earnedPoints;
-
-    scoreDisplay.textContent = `Score: ${userScore}`;
+    if (isPracticeRetry) {
+      practiceScore += earnedPoints;
+      scoreDisplay.textContent = `Practice: ${practiceScore} PTS`;
+    } else {
+      userScore += earnedPoints;
+      scoreDisplay.textContent = `Score: ${userScore}`;
+    }
     const pointsText = `${earnedPoints}/${basePoints} PTS`;
     const streakText = currentStreak > 1 ? ` 🔥 ${currentStreak}x STREAK!` : '';
     const resultTitle = extra.livesRemaining === 0
@@ -562,16 +571,26 @@ async function processResult(isCorrect, extra = {}) {
     earnedPoints
   });
 
-  // Kemaskini data Realtime ke Firebase
-  try {
-    await update(ref(database, `GAME_SESSIONS/${currentPin}/players/${userId}`), {
-      score: userScore,
-      streak: currentStreak,
-      bestStreak: maxStreak,
-      last_updated: Date.now()
-    });
-  } catch (err) {
-    console.error("Ralat simpan markah:", err);
+  if (!isPracticeRetry) {
+    // Kemaskini data Realtime ke Firebase
+    try {
+      await update(ref(database, `GAME_SESSIONS/${currentPin}/players/${userId}`), {
+        score: userScore,
+        streak: currentStreak,
+        bestStreak: maxStreak,
+        last_updated: Date.now()
+      });
+    } catch (err) {
+      console.error("Ralat simpan markah:", err);
+    }
+  }
+
+  if (isPracticeRetry) {
+    window.setTimeout(() => {
+      currentIndex++;
+      loadQuestion(currentIndex);
+    }, 1900);
+    return;
   }
 
   showLeaderboardPopup();
@@ -671,6 +690,8 @@ async function recordProgressAttempt(isCorrect, extra = {}, options = {}) {
       submittedAnswer: event.answer ?? (options.timedOut ? 'TIMEOUT' : 'Not recorded')
     });
   }
+
+  if (isPracticeRetry) return;
 
   try {
     const transaction = await runTransaction(sessionProgressRef, (current) => {
@@ -778,6 +799,8 @@ async function recordProgressAttempt(isCorrect, extra = {}, options = {}) {
 }
 
 function updateCurrentQuestionProgress(index) {
+  if (isPracticeRetry) return;
+
   const questionIndex = index + 1;
   const timestamp = Date.now();
   const progress = {
@@ -1041,6 +1064,8 @@ function createEventId() {
 }
 
 async function markStudentProgressCompleted() {
+  if (isPracticeRetry) return;
+
   const now = Date.now();
   const elapsed = Math.max(0, Math.floor((now - sessionStartedAt) / 1000));
   try {
@@ -1112,10 +1137,10 @@ function handleFinalSessionRanking(players) {
   if (!allFinished) return;
 
   const finalRank = rankPlayers(players);
-  if (finalRank === 1) {
+  if (finalRank === 1 && !isPracticeRetry) {
     recordFirstPlace().catch((error) => console.error('Unable to save the session first-place badge:', error));
   }
-  if (!summaryDisplayed) return;
+  if (isPracticeRetry || !summaryDisplayed) return;
   const summaryMeta = mechanismContainer.querySelector('.game-summary-meta');
   if (summaryMeta) {
     const rankText = finalRank > 0 ? ` · Final session rank: #${finalRank}` : '';
@@ -1143,7 +1168,7 @@ async function getPlayerRanking() {
 }
 
 async function recordFirstPlace() {
-  if (sessionFirstPlaceRecorded) return;
+  if (isPracticeRetry || sessionFirstPlaceRecorded) return;
   sessionFirstPlaceRecorded = true;
   const progressRef = ref(database, `PLAYER_PROGRESS/${userId}`);
   try {
@@ -1221,6 +1246,12 @@ function finishGame() {
   stopThemeMusic();
   updateMissionProgress(compiledQuestions.length);
   playGameSound('complete');
+  if (isPracticeRetry) {
+    clearFeedback();
+    renderGameSummary(null, false);
+    return;
+  }
+
   markStudentProgressCompleted().then(async () => {
     const ranking = await getPlayerRanking();
     if (ranking.allFinished && ranking.rank === 1) {
@@ -1269,13 +1300,19 @@ function renderGameSummary(rank, perfectRun) {
   const summary = document.createElement('section');
   summary.className = 'game-summary';
   const heading = document.createElement('h1');
-  heading.textContent = isRetryRound ? 'Recovery round complete' : '🎉 Mission complete!';
+  heading.textContent = isPracticeRetry
+    ? 'Practice Review Complete'
+    : isRetryRound ? 'Recovery round complete' : '🎉 Mission complete!';
   const score = document.createElement('p');
   score.className = 'game-summary-score';
-  score.textContent = `Final score: ${userScore} PTS`;
+  score.textContent = isPracticeRetry
+    ? `Official score remains: ${officialScore} PTS`
+    : `Final score: ${userScore} PTS`;
   const performance = document.createElement('p');
   performance.className = 'game-summary-meta';
-  performance.textContent = `Best streak: ${maxStreak} · ${perfectRun ? '100% accuracy' : 'Keep practising to improve your accuracy'}${rank ? ` · Session rank: #${rank}` : ''}`;
+  performance.textContent = isPracticeRetry
+    ? `Practice score: ${practiceScore} PTS · Official leaderboard result unchanged`
+    : `Best streak: ${maxStreak} · ${perfectRun ? '100% accuracy' : 'Keep practising to improve your accuracy'}${rank ? ` · Session rank: #${rank}` : ''}`;
   summary.append(heading, score, performance);
 
   const review = document.createElement('section');
@@ -1319,6 +1356,10 @@ function renderGameSummary(rank, perfectRun) {
       const missedQuestions = [...sessionMistakes.values()].map((mistake) => mistake.questionObject);
       if (!missedQuestions.length) return;
       startThemeMusic(activeGameTheme);
+      isPracticeRetry = true;
+      practiceScore = 0;
+      if (practiceModeBadge) practiceModeBadge.hidden = false;
+      scoreDisplay.textContent = `Practice: ${practiceScore} PTS`;
       isRetryRound = true;
       retryHadWrong = false;
       retryRoundId = createEventId();
@@ -1331,7 +1372,9 @@ function renderGameSummary(rank, perfectRun) {
   } else if (isRetryRound && !retryHadWrong) {
     const recovered = document.createElement('p');
     recovered.className = 'recovery-success';
-    recovered.textContent = 'All missed questions were answered correctly. Never Give Up progress updated!';
+    recovered.textContent = isPracticeRetry
+      ? 'All missed questions were answered correctly. Your official result was not changed.'
+      : 'All missed questions were answered correctly. Never Give Up progress updated!';
     summary.appendChild(recovered);
   }
 

@@ -6,14 +6,14 @@
 
 /* Design tokens */
 :root {
-  --bg: #0f172a;
-  --bg-secondary: #1e293b;
-  --surface: rgba(30, 41, 59, 0.7);
-  --surface-border: rgba(255, 255, 255, 0.08);
-  --text: #f8fafc;
-  --text-muted: #c4b5fd;
-  --primary: #a855f7;
-  --primary-hover: #7e22ce;
+  --bg: var(--bg-page);
+  --bg-secondary: var(--bg-card);
+  --surface: var(--bg-card);
+  --surface-border: var(--border-subtle);
+  --text: var(--text-primary);
+  --text-muted: var(--text-secondary);
+  --primary: var(--purple);
+  --primary-hover: var(--purple-deep);
   --accent: #c084fc;
   --accent-glow: rgba(192, 132, 252, 0.35);
   --success: #86efac;
@@ -24,8 +24,8 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html { scroll-behavior: smooth; }
 body {
-  background-color: #0b0f19;
-  color: #f8fafc;
+  background-color: var(--bg-page);
+  color: var(--text-primary);
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
   margin: 0;
   padding: 0;
@@ -56,7 +56,7 @@ body::after {
   position: fixed;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+  background: linear-gradient(180deg, var(--bg-page) 0%, var(--bg-card) 100%);
 }
 
 /* Navbar */
@@ -110,12 +110,12 @@ body::after {
 }
 .btn-primary {
   background-color: var(--primary);
-  color: #022c22;
+  color: #fff;
   box-shadow: 0 0 0 rgba(56, 189, 248, 0);
 }
 .btn-primary:hover {
   background-color: var(--primary-hover);
-  color: #022c22;
+  color: #fff;
   box-shadow: 0 0 20px var(--accent-glow);
   transform: translateY(-2px);
 }
@@ -127,7 +127,7 @@ body::after {
 }
 .btn-outline:hover {
   background-color: var(--primary);
-  color: #022c22;
+  color: #fff;
 }
 .btn-lg { padding: 0.95rem 2.2rem; font-size: 1.1rem; }
 /* Hero Section */
@@ -253,7 +253,7 @@ body::after {
 /* CTA SECTION */
 .cta-section {
   padding: 80px 0;
-  background: linear-gradient(180deg, #0b0f19 0%, #0f172a 100%);
+  background: linear-gradient(180deg, var(--bg-page) 0%, var(--bg-page) 100%);
 }
 
 .cta-box {
@@ -267,12 +267,12 @@ body::after {
 .cta-box h2 {
   font-size: 32px;
   font-weight: 800;
-  color: #ffffff;
+  color: var(--text-primary);
   margin-bottom: 12px;
 }
 
 .cta-box p {
-  color: #94a3b8;
+  color: var(--text-secondary);
   max-width: 600px;
   margin: 0 auto 32px auto;
   font-size: 16px;
@@ -283,8 +283,8 @@ body::after {
   padding: 24px 0;
   text-align: center;
   border-top: 1px solid rgba(255, 255, 255, 0.05);
-  background: #090d16;
-  color: #64748b;
+  background: var(--bg-card);
+  color: var(--text-secondary);
   font-size: 14px;
 }
 
@@ -321,7 +321,7 @@ body::after {
   position: absolute;
   top: 16px;
   right: 16px;
-  background: #1e293b;
+  background: var(--bg-elevated);
   color: #38bdf8;
   font-size: 12px;
   font-weight: 700;
@@ -335,13 +335,13 @@ body::after {
 }
 
 .mech-card h3 {
-  color: #f8fafc;
+  color: var(--text-primary);
   font-size: 18px;
   margin-bottom: 10px;
 }
 
 .mech-card p {
-  color: #94a3b8;
+  color: var(--text-secondary);
   font-size: 14px;
   line-height: 1.5;
   margin-bottom: 16px;
@@ -401,7 +401,7 @@ body::after {
 /* FEATURES SECTION */
 .features-section {
   padding: 80px 0;
-  background: #0f172a;
+  background: var(--bg-page);
 }
 
 .features-grid {
@@ -436,7 +436,7 @@ body::after {
 }
 
 .feature-card p {
-  color: #94a3b8;
+  color: var(--text-secondary);
   font-size: 14px;
   line-height: 1.6;
 }

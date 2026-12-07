@@ -32,8 +32,8 @@
 
 
         body {
-            background: #0f172a;
-            color: #fff;
+            background: var(--bg-page);
+            color: var(--text-primary);
 
             font-family: Arial, sans-serif;
 
@@ -52,10 +52,10 @@
 
             height: 60px;
 
-            background: #1e293b;
+            background: var(--bg-card);
 
             border-bottom:
-                1px solid #334155;
+                1px solid var(--border-subtle);
 
             display: flex;
 
@@ -84,7 +84,7 @@
 
             background: #10b981;
 
-            color: #0f172a;
+            color: var(--text-on-bright-accent);
 
             font-weight: bold;
 
@@ -131,7 +131,7 @@
 
             position: relative;
 
-            background: #020617;
+            background: var(--bg-elevated);
 
             width: 100%;
 
@@ -146,7 +146,7 @@
 
             display: block;
 
-            background: #020617;
+            background: var(--bg-elevated);
 
             cursor: not-allowed;
 
@@ -163,19 +163,19 @@
             width: min(620px, calc(100% - 36px));
             max-height: calc(100% - 36px);
             overflow: auto;
-            color: #ecf5ef;
-            background: rgba(10, 17, 14, 0.95);
-            border: 1px solid rgba(96, 214, 174, 0.45);
+            color: var(--text-primary);
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
             border-radius: 8px;
             box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
         }
 
         .shared-code-card[hidden] { display: none; }
-        .shared-code-card header { height: auto; padding: 10px 14px; border-bottom: 1px solid #31453a; color: #d8b977; font-size: 12px; }
-        .shared-code-card pre { margin: 0; padding: 16px; overflow: auto; color: #d7f4e6; font: 15px/1.6 'Cascadia Code', Consolas, monospace; white-space: pre; }
+        .shared-code-card header { height: auto; padding: 10px 14px; border-bottom: 1px solid var(--border-subtle); color: var(--text-secondary); font-size: 12px; }
+        .shared-code-card pre { margin: 0; padding: 16px; overflow: auto; color: var(--text-primary); font: 15px/1.6 'Cascadia Code', Consolas, monospace; white-space: pre; }
         .student-note { position: absolute; z-index: 5; width: 190px; min-height: 120px; padding: 12px; border-radius: 6px; color: #16211b; white-space: pre-wrap; overflow-wrap: anywhere; box-shadow: 0 8px 22px rgba(0, 0, 0, 0.25); }
         .student-note small { display: block; margin-top: 12px; color: inherit; opacity: 0.7; text-align: right; }
-        .board-container { background-color: #09110e; background-image: linear-gradient(rgba(96, 214, 174, 0.045) 1px, transparent 1px), linear-gradient(90deg, rgba(96, 214, 174, 0.045) 1px, transparent 1px); background-size: 28px 28px; }
+        .board-container { background-color: var(--bg-elevated); background-image: linear-gradient(rgba(96, 214, 174, 0.045) 1px, transparent 1px), linear-gradient(90deg, rgba(96, 214, 174, 0.045) 1px, transparent 1px); background-size: 28px 28px; }
         .board-container canvas { background: transparent; }
         body.projector-mode .wb-header { display: none; }
         body.projector-mode .board-container { height: 100vh; }
@@ -186,12 +186,11 @@
 
         .btn-leave {
 
-            background: #334155;
-
-            color: #f8fafc;
+            background: var(--bg-elevated);
+            color: var(--text-primary);
 
             border:
-                1px solid #475569;
+                1px solid var(--border-subtle);
 
             padding: 6px 14px;
 
@@ -270,7 +269,7 @@
                 id="displayTitle"
                 style="
                     font-size: 16px;
-                    color: #f8fafc;
+                    color: var(--text-primary);
                     font-weight: bold;
                 "
             >
@@ -298,7 +297,7 @@
             <span
                 style="
                     font-size: 13px;
-                    color: #94a3b8;
+                    color: var(--text-secondary);
                 "
             >
 
@@ -306,7 +305,7 @@
 
                 <strong
                     id="displayName"
-                    style="color: #38bdf8;"
+                    style="color: var(--sky);"
                 >
                     -
                 </strong>

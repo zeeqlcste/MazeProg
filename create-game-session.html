@@ -9,21 +9,12 @@
   <script defer src="js/site-toolbar.js"></script>
   <style>
     body.create-session-page {
-      --bg-card: var(--surface-raised, #1e1d2c);
-      --bg-subcard: var(--surface, #161522);
-      --text-primary: var(--text, #f3e8ff);
-      --text-secondary: var(--muted, #c4b5fd);
-      --border-subtle: var(--line, #3a3650);
+      --bg-subcard: var(--bg-elevated);
       --preview-success: #86efac;
       --preview-error: #fca5a5;
     }
 
     html[data-maze-theme="light"] body.create-session-page {
-      --bg-card: #ffffff;
-      --bg-subcard: #f8fafc;
-      --text-primary: #1e293b;
-      --text-secondary: #475569;
-      --border-subtle: #cbd5e1;
       --preview-success: #15803d;
       --preview-error: #b91c1c;
     }
@@ -81,8 +72,8 @@
     .question-set-label input { width: 18px; height: 18px; accent-color: var(--sky); cursor: pointer; }
     .question-set-title { display: block; color: var(--text-primary); }
     .question-set-meta { color: var(--text-secondary); font-size: 12px; }
-    .view-set-btn { padding: 5px 9px; color: #fff; background: #0284c7; border: 0; border-radius: 4px; font-size: 11px; cursor: pointer; white-space: nowrap; }
-    .view-set-btn:hover { background: #0369a1; }
+    .view-set-btn { padding: 5px 9px; color: var(--text-on-accent); background: var(--sky); border: 0; border-radius: 4px; font-size: 11px; cursor: pointer; white-space: nowrap; }
+    .view-set-btn:hover { background: var(--purple); }
 
     .pin-preview {
       margin-bottom: 15px;
@@ -327,7 +318,7 @@
 
       <!-- Session Form -->
       <div class="surface-panel session-form-panel" style="padding: 20px; border-radius: 8px;">
-        <h2 style="color: #38bdf8; margin-bottom: 15px;">New Session Setup</h2>
+        <h2 style="color: var(--sky); margin-bottom: 15px;">New Session Setup</h2>
 
         <form id="createSessionForm">
 
@@ -386,7 +377,7 @@
 
       <!-- Active Sessions List -->
       <div class="active-sessions-panel">
-        <h2 style="color: #38bdf8; margin-bottom: 15px;">Active Sessions</h2>
+        <h2 style="color: var(--sky); margin-bottom: 15px;">Active Sessions</h2>
         <div id="activeSessionsList" style="display: flex; flex-direction: column; gap: 10px;"></div>
       </div>
 
@@ -400,7 +391,7 @@
       <h2 id="detailTitle">-</h2>
 
       <div class="set-preview-meta">
-        <span id="detailBadge" style="background: #0284c7; color:#fff; padding: 2px 6px; border-radius: 4px;">-</span>
+        <span id="detailBadge" style="background: var(--sky); color:var(--text-on-accent); padding: 2px 6px; border-radius: 4px;">-</span>
         <span>Difficulty: <strong id="detailDifficulty">-</strong></span>
         <span>Publisher: <strong id="detailPublisher">-</strong></span>
       </div>

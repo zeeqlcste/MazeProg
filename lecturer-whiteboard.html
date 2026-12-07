@@ -18,8 +18,8 @@
         }
 
         body {
-            background-color: #0f172a;
-            color: #f8fafc;
+            background-color: var(--bg-page);
+            color: var(--text-primary);
             height: 100vh;
             display: flex;
             flex-direction: column;
@@ -29,12 +29,12 @@
         /* HEADER */
 
         header {
-            background: #1e293b;
+            background: var(--bg-card);
             padding: 12px 24px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            border-bottom: 1px solid #334155;
+            border-bottom: 1px solid var(--border-subtle);
         }
 
         .header-info {
@@ -44,18 +44,18 @@
         }
 
         .pin-badge {
-            background: #0f172a;
+            background: var(--bg-elevated);
             color: #10b981;
             padding: 4px 12px;
             border-radius: 6px;
             font-weight: bold;
             font-size: 18px;
-            border: 1px solid #334155;
+            border: 1px solid var(--border-subtle);
         }
 
         .user-badge {
             background: #38bdf8;
-            color: #0f172a;
+            color: var(--text-on-bright-accent);
             padding: 4px 10px;
             border-radius: 4px;
             font-size: 12px;
@@ -82,7 +82,7 @@
         .board-container {
             flex: 1;
             position: relative;
-            background: #020617;
+            background: var(--bg-elevated);
             overflow: hidden;
         }
 
@@ -101,8 +101,8 @@
             left: 50%;
             transform: translateX(-50%);
 
-            background: rgba(30, 41, 59, 0.95);
-            border: 1px solid #334155;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
 
             padding: 8px 16px;
             border-radius: 30px;
@@ -119,10 +119,10 @@
         }
 
         .tool-btn {
-            background: #0f172a;
-            color: #cbd5e1;
+            background: var(--bg-elevated);
+            color: var(--text-secondary);
 
-            border: 1px solid #334155;
+            border: 1px solid var(--border-subtle);
 
             padding: 8px 12px;
             border-radius: 20px;
@@ -141,7 +141,7 @@
         .tool-btn:hover,
         .tool-btn.active {
             background: #38bdf8;
-            color: #0f172a;
+            color: var(--text-on-bright-accent);
             border-color: #38bdf8;
             font-weight: bold;
         }
@@ -251,7 +251,7 @@
         .shared-code-card header { padding: 10px 14px; border-bottom: 1px solid #31453a; color: #d8b977; font-size: 12px; }
         .shared-code-card pre { margin: 0; padding: 16px; overflow: auto; color: #d7f4e6; font: 15px/1.6 'Cascadia Code', Consolas, monospace; white-space: pre; }
 
-        .board-container { background-color: #09110e; background-image: linear-gradient(rgba(96, 214, 174, 0.045) 1px, transparent 1px), linear-gradient(90deg, rgba(96, 214, 174, 0.045) 1px, transparent 1px); background-size: 28px 28px; }
+        .board-container { background-color: var(--bg-elevated); background-image: linear-gradient(rgba(96, 214, 174, 0.045) 1px, transparent 1px), linear-gradient(90deg, rgba(96, 214, 174, 0.045) 1px, transparent 1px); background-size: 28px 28px; }
         .board-container canvas { background: transparent; }
         body.projector-mode > header { display: none; }
         body.projector-mode .toolbar { top: 10px; opacity: 0.32; transition: opacity 0.2s; }
@@ -333,7 +333,7 @@
                 style="
                     height: 20px;
                     width: 1px;
-                    background: #334155;
+                    background: var(--border-subtle);
                     margin: 0 4px;
                 "
             ></div>

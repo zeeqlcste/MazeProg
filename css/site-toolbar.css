@@ -13,7 +13,7 @@ html[data-maze-theme="light"] {
   gap: 16px;
   padding: 7px clamp(14px, 2.5vw, 36px);
   border-bottom: 1px solid rgba(148, 163, 184, .2);
-  background: rgba(15, 23, 42, .94);
+  background: var(--bg-card, #161522);
   box-shadow: 0 8px 26px rgba(2, 6, 23, .18);
   backdrop-filter: blur(14px);
 }
@@ -106,10 +106,10 @@ html[data-maze-layout="sidebar"] body :is(.student-sidebar__backdrop, .lecturer-
 .mazeprog-toolbar__button {
   min-height: 38px;
   padding: 8px 12px;
-  border: 1px solid #475569;
+  border: 1px solid var(--border-subtle, #3a3650);
   border-radius: 9px;
-  background: #1e293b;
-  color: #e2e8f0;
+  background: var(--bg-elevated, #1e1d2c);
+  color: var(--text-primary, #f8fafc);
   font: inherit;
   font-size: 12px;
   font-weight: 700;
@@ -142,7 +142,7 @@ html[data-maze-layout="sidebar"] body :is(.student-sidebar__backdrop, .lecturer-
   right: 16px;
   z-index: 310;
   border-color: rgba(148, 163, 184, .35);
-  background: rgba(30, 41, 59, .92);
+  background: var(--bg-card, #161522);
   box-shadow: 0 8px 24px rgba(2, 6, 23, .28);
   backdrop-filter: blur(12px);
 }
@@ -150,48 +150,44 @@ html[data-maze-layout="sidebar"] body :is(.student-sidebar__backdrop, .lecturer-
 .mazeprog-toolbar__button:hover {
   transform: translateY(-1px);
   border-color: #7dd3fc;
-  background: #26364d;
+  background: var(--bg-elevated, #1e1d2c);
 }
 
 html[data-maze-theme="light"] .mazeprog-toolbar {
-  border-bottom-color: #d7dee9;
-  background: rgba(255, 255, 255, .95);
+  border-bottom-color: var(--border-subtle);
+  background: var(--bg-card);
   box-shadow: 0 8px 26px rgba(15, 23, 42, .1);
 }
 
 html[data-maze-theme="light"] .mazeprog-toolbar__button {
-  border-color: #cbd5e1;
-  background: #f8fafc;
-  color: #1e293b;
+  border-color: var(--border-subtle);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
 }
 
 html[data-maze-theme="light"] .mazeprog-theme-fab {
-  border-color: #cbd5e1;
-  background: rgba(255, 255, 255, .95);
+  border-color: var(--border-subtle);
+  background: var(--bg-card);
   box-shadow: 0 8px 24px rgba(15, 23, 42, .14);
 }
 
 html[data-maze-theme="light"] .mazeprog-toolbar__button:hover {
   border-color: #0284c7;
-  background: #e0f2fe;
+  background: var(--accent-soft);
 }
 
-html[data-maze-theme="light"] body:not(.student-arena) {
-  background-color: #f1f5f9 !important;
+html[data-maze-theme="light"] body {
+  background-color: var(--bg-page) !important;
   background-image: none !important;
-  color: #1e293b !important;
+  color: var(--text-primary) !important;
 }
 
-html[data-maze-theme="light"] body:not(.student-arena)::before,
-html[data-maze-theme="light"] body:not(.student-arena)::after {
+html[data-maze-theme="light"] body::before,
+html[data-maze-theme="light"] body::after {
   display: none !important;
 }
 
-html[data-maze-theme="light"] body:not(.student-arena) :not(code):not(pre):not(svg):not(path):not(canvas):not(button):not(a) {
-  color: #1e293b !important;
-}
-
-html[data-maze-theme="light"] body:not(.student-arena) :is(
+html[data-maze-theme="light"] body :is(
   .game-card, .game-summary, .auth-card, .profile-card, .dash-card,
   .surface-panel, .lesson-panel, .module-panel, .learning-panel,
   .analytics-section, .chart-panel-box, .analytics-card, .question-card,
@@ -200,22 +196,28 @@ html[data-maze-theme="light"] body:not(.student-arena) :is(
   .recommended-practice, .student-summary-card, .badge-summary-card,
   .feature-card, .mech-card, .cta-box, .profile-panel
 ) {
-  border-color: #cbd5e1 !important;
-  background-color: #fff !important;
+  border-color: var(--border-subtle) !important;
+  background-color: var(--bg-card) !important;
   background-image: none !important;
-  color: #1e293b !important;
+  color: var(--text-primary) !important;
   box-shadow: 0 8px 24px rgba(15, 23, 42, .07) !important;
 }
 
-html[data-maze-theme="light"] body:not(.student-arena) :is(
-  [class*="panel"], [class*="card"], [class*="modal"], [class*="box"]
-) {
-  border-color: #d7dee9;
-  background-color: #fff;
-  color: #1e293b;
+html[data-maze-theme="light"] body.auth-page .auth-card {
+  border-color: transparent !important;
+  background: transparent !important;
+  box-shadow: none !important;
 }
 
-html[data-maze-theme="light"] body:not(.student-arena) :is(
+html[data-maze-theme="light"] body :is(
+  [class*="panel"], [class*="card"], [class*="modal"], [class*="box"]
+) {
+  border-color: var(--border-subtle);
+  background-color: var(--bg-card);
+  color: var(--text-primary);
+}
+
+html[data-maze-theme="light"] body :is(
   .student-sidebar, .lecturer-sidebar, .module-panel,
   .history-question-row, .mistake-review-answers p, .history-code,
   .achievement-tier, .topic-check, .badge-gallery-card,
@@ -224,65 +226,63 @@ html[data-maze-theme="light"] body:not(.student-arena) :is(
   .editor-line, .parsons-card, .fitb-terminal-wrapper,
   .terminal-header, .terminal-body, .lesson-section
 ) {
-  border-color: #d7dee9 !important;
-  background-color: #f8fafc !important;
-  color: #1e293b !important;
+  border-color: var(--border-subtle) !important;
+  background-color: var(--bg-elevated) !important;
+  color: var(--text-primary) !important;
 }
 
-html[data-maze-theme="light"] body:not(.student-arena) :is(input, select, textarea, .term-input, .custom-select) {
-  border-color: #cbd5e1 !important;
-  background-color: #fff !important;
-  color: #1e293b !important;
+html[data-maze-theme="light"] body :is(input, select, textarea, .term-input, .custom-select) {
+  border-color: var(--border-subtle) !important;
+  background-color: var(--bg-card) !important;
+  color: var(--text-primary) !important;
 }
 
-html[data-maze-theme="light"] body:not(.student-arena) :is(
+html[data-maze-theme="light"] body :is(
   [style*="#0f172a"], [style*="#111827"], [style*="#1e293b"],
   [style*="#030712"], [style*="#090d16"], [style*="#0b1329"],
   [style*="#0b0f19"], [style*="#1f2937"], [style*="#161522"],
   [style*="#020617"], [style*="background: #000"]
 ) {
-  border-color: #cbd5e1 !important;
-  background-color: #f8fafc !important;
+  border-color: var(--border-subtle) !important;
+  background-color: var(--bg-elevated) !important;
   background-image: none !important;
-  color: #1e293b !important;
+  color: var(--text-primary) !important;
 }
 
-html[data-maze-theme="light"] body:not(.student-arena) button:not(.btn-primary):not(.leaderboard-continue) {
-  border-color: #cbd5e1;
-  background-color: #fff;
-  color: #1e293b;
+html[data-maze-theme="light"] body button:not(.btn-primary):not(.leaderboard-continue) {
+  border-color: var(--border-subtle);
 }
 
 html[data-maze-theme="light"] body .waiting-card {
-  border-color: #dbe4f0 !important;
-  background: linear-gradient(150deg, #fff, #f8fbff) !important;
-  color: #1e293b !important;
-  box-shadow: 0 28px 72px rgba(30, 41, 59, .14), inset 0 1px #fff !important;
+  border-color: var(--border-subtle) !important;
+  background: linear-gradient(150deg, var(--bg-card), var(--bg-elevated)) !important;
+  color: var(--text-primary) !important;
+  box-shadow: 0 28px 72px rgba(30, 41, 59, .14), inset 0 1px var(--bg-card) !important;
 }
 
 html[data-maze-theme="light"] body .waiting-card .session-topic-title {
-  color: #172033 !important;
+  color: var(--text-primary) !important;
 }
 
 html[data-maze-theme="light"] body .waiting-card .waiting-eyebrow {
-  color: #0369a1 !important;
+  color: var(--sky) !important;
 }
 
 html[data-maze-theme="light"] body .waiting-card .waiting-description {
-  color: #526174 !important;
+  color: var(--text-secondary) !important;
 }
 
 html[data-maze-theme="light"] body .waiting-card .waiting-description strong {
-  color: #7e22ce !important;
+  color: var(--purple-deep) !important;
 }
 
 html[data-maze-theme="light"] body .waiting-card .waiting-detail {
-  border-color: #dbe4f0 !important;
-  background: #f1f5f9 !important;
+  border-color: var(--border-subtle) !important;
+  background: var(--bg-elevated) !important;
 }
 
 html[data-maze-theme="light"] body .waiting-card .detail-label {
-  color: #64748b !important;
+  color: var(--text-secondary) !important;
 }
 
 html[data-maze-theme="light"] body .waiting-card .pin-badge {
@@ -290,7 +290,7 @@ html[data-maze-theme="light"] body .waiting-card .pin-badge {
 }
 
 html[data-maze-theme="light"] body .waiting-card .theme-value {
-  color: #7c3aed !important;
+  color: var(--purple) !important;
 }
 
 html[data-maze-theme="light"] body .waiting-card .status-text {
@@ -301,7 +301,7 @@ html[data-maze-theme="light"] body .waiting-card .status-text {
 
 html[data-maze-theme="light"] body .waiting-card .btn-leave {
   border-color: rgba(220, 38, 38, .3) !important;
-  background: #fff !important;
+  background: var(--bg-card) !important;
   color: #b91c1c !important;
 }
 
@@ -310,60 +310,60 @@ html[data-maze-theme="light"] body .waiting-card .btn-leave:hover {
 }
 
 html[data-maze-theme="light"] body .mazeprog-toolbar__actions .spotify-launch {
-  border-color: #d1d5db;
-  background: rgba(255, 255, 255, .9);
+  border-color: var(--border-subtle);
+  background: var(--bg-card);
   color: #14532d;
 }
 
-html[data-maze-theme="light"] body:not(.student-arena) :is(.btn-primary, .btn-primary *, .leaderboard-continue, .leaderboard-continue *) {
+html[data-maze-theme="light"] body :is(.btn-primary, .btn-primary *, .leaderboard-continue, .leaderboard-continue *) {
   color: #fff !important;
 }
 
-html[data-maze-theme="light"] body:not(.student-arena) :is(a, .btn-outline) {
-  color: #0369a1;
+html[data-maze-theme="light"] body :is(a, .btn-outline) {
+  color: var(--sky);
 }
 
-html[data-maze-theme="light"] body:not(.student-arena) :is(.site-brand img, .mazeprog-toolbar img, img, video, canvas) {
+html[data-maze-theme="light"] body :is(.site-brand img, .mazeprog-toolbar img, img, video, canvas) {
   filter: none;
 }
 
-html[data-maze-theme="light"] body:not(.student-arena) :is(.q-code, .lesson-code-wrap, .lesson-code, .code-editor, .code-line, .whiteboard-canvas) {
-  background-color: #e9eef5 !important;
-  border-color: #cbd5e1 !important;
-  color: #172033 !important;
+html[data-maze-theme="light"] body :is(.q-code, .lesson-code-wrap, .lesson-code, .code-editor, .code-line, .whiteboard-canvas) {
+  background-color: var(--bg-elevated) !important;
+  border-color: var(--border-subtle) !important;
+  color: var(--text-primary) !important;
 }
 
-html[data-maze-theme="light"] body:not(.student-arena) :is(.q-code, .lesson-code, .code-line) :is(.keyword, .string, .number, .comment) {
-  color: #334155 !important;
+html[data-maze-theme="light"] body :is(.q-code, .lesson-code, .code-line) :is(.keyword, .string, .number, .comment) {
+  color: var(--text-secondary) !important;
 }
 
-html[data-maze-theme="light"] body:not(.student-arena) :is(.mission-progress-track, .course-progress, .lb-bar, .achievement-progress) {
-  background-color: #dbe3ee !important;
+html[data-maze-theme="light"] body :is(.mission-progress-track, .course-progress, .lb-bar, .achievement-progress) {
+  background-color: var(--bg-elevated) !important;
 }
 
-html[data-maze-theme="light"] body:not(.student-arena) :is(.navbar, .analytics-navbar) {
-  border-color: #d7dee9 !important;
-  background: rgba(255, 255, 255, .9) !important;
+html[data-maze-theme="light"] body :is(.navbar, .analytics-navbar) {
+  border-color: var(--border-subtle) !important;
+  background: var(--bg-card) !important;
 }
 
-html[data-maze-theme="light"] body:not(.student-arena) :is(.hero, .features-section, .mechanisms-section, .cta-section, .footer) {
-  background: #f1f5f9 !important;
+html[data-maze-theme="light"] body :is(.hero, .features-section, .mechanisms-section, .cta-section, .footer) {
+  background: var(--bg-page) !important;
   background-image: none !important;
 }
 
-html[data-maze-theme="light"] body:not(.student-arena) .liquid-hero-overlay {
+html[data-maze-theme="light"] body .liquid-hero-overlay {
   display: none !important;
 }
 
-html[data-maze-theme="light"] body:not(.student-arena) .hero h1 {
+html[data-maze-theme="light"] body .hero h1 {
   background: none !important;
-  color: #172554 !important;
-  -webkit-text-fill-color: #172554 !important;
+  color: var(--text-primary) !important;
+  -webkit-text-fill-color: var(--text-primary) !important;
   filter: none !important;
 }
 
-html[data-maze-theme="light"] body:not(.student-arena) :is(.section-title, .section-subtitle, .hero p, .mech-card h3, .feature-card h3, .cta-box h2) {
-  color: #1e293b !important;
+html[data-maze-theme="light"] body :is(.section-title, .section-subtitle, .hero p, .mech-card h3, .feature-card h3, .cta-box h2) {
+  color: var(--text-primary) !important;
 }
 
 @media (max-width: 600px) {

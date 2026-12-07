@@ -28,8 +28,82 @@ const semesterInput = document.getElementById('semesterInput');
 
 const profileForm = document.getElementById('profileForm');
 const badgeGallery = document.getElementById('badgeGallery');
+const profileDisplayName = document.querySelector('.profile-identity-name');
+const profileDisplayEmail = document.querySelector('.profile-identity-email');
+const badgeEquippedCount = document.querySelector('.badge-equipped-count');
+const equippedBadgesList = document.querySelector('.equipped-badges-list');
+const badgePickerModal = document.getElementById('badgePickerModal');
+const badgePickerTrigger = document.querySelector('.badge-picker-trigger');
+const badgePickerCloseButton = document.querySelector('.badge-picker-close');
+const badgePickerDoneButton = document.querySelector('.badge-picker-done');
 
 let selectedBase64Image = "";
+
+function updateProfileIdentity() {
+  if (profileDisplayName) profileDisplayName.textContent = nameInput.value.trim() || 'Student';
+  if (profileDisplayEmail) profileDisplayEmail.textContent = emailInput.value.trim() || 'Email not provided';
+}
+
+function updateEquippedBadgeCount(count) {
+  if (badgeEquippedCount) badgeEquippedCount.textContent = `Selected: ${count} / 3`;
+}
+
+function renderEquippedBadges(selected, badgeProgress) {
+  if (!equippedBadgesList) return;
+  equippedBadgesList.replaceChildren();
+  const selectedBadges = BADGES.filter((badge) => selected.has(badge.id)).slice(0, 3);
+
+  if (!selectedBadges.length) {
+    const empty = document.createElement('span');
+    empty.className = 'equipped-badges-empty';
+    empty.textContent = 'No badges equipped yet';
+    equippedBadgesList.appendChild(empty);
+  } else {
+    selectedBadges.forEach((badge) => {
+      const state = badgeProgress[badge.id] || {};
+      const tier = BADGE_TIERS[Number(state.tier_index)];
+      const pill = document.createElement('span');
+      pill.className = 'equipped-badge-pill';
+      const symbol = document.createElement('span');
+      symbol.className = 'equipped-badge-symbol';
+      symbol.setAttribute('aria-hidden', 'true');
+      symbol.textContent = tier?.symbol || '🏅';
+      const label = document.createElement('span');
+      label.textContent = badge.name;
+      pill.append(symbol, label);
+      equippedBadgesList.appendChild(pill);
+    });
+  }
+
+  if (badgePickerTrigger) badgePickerTrigger.textContent = selectedBadges.length ? 'Edit Badges' : '+ Add Badges';
+  updateEquippedBadgeCount(selected.size);
+}
+
+nameInput.addEventListener('input', updateProfileIdentity);
+
+function openBadgePicker() {
+  if (!badgePickerModal) return;
+  badgePickerModal.hidden = false;
+  document.body.classList.add('badge-picker-open');
+  badgePickerCloseButton?.focus();
+}
+
+function closeBadgePicker() {
+  if (!badgePickerModal || badgePickerModal.hidden) return;
+  badgePickerModal.hidden = true;
+  document.body.classList.remove('badge-picker-open');
+  badgePickerTrigger?.focus();
+}
+
+badgePickerTrigger?.addEventListener('click', openBadgePicker);
+badgePickerCloseButton?.addEventListener('click', closeBadgePicker);
+badgePickerDoneButton?.addEventListener('click', closeBadgePicker);
+badgePickerModal?.addEventListener('click', (event) => {
+  if (event.target === badgePickerModal) closeBadgePicker();
+});
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape') closeBadgePicker();
+});
 
 // 2. AMBIL DATA DARI DB (USER & STUDENT)
 async function fetchAndPopulateProfile() {
@@ -68,6 +142,7 @@ async function fetchAndPopulateProfile() {
   } catch (error) {
     console.error("Unable to load profile data:", error);
   }
+  updateProfileIdentity();
 }
 
 // Jalankan pengambilan data sebaik sahaja skrin sedia
@@ -82,6 +157,7 @@ async function loadBadgeGallery() {
     const badgeProgress = progress.badges || {};
     const selected = new Set(Array.isArray(progress.showcase_badges) ? progress.showcase_badges : []);
     badgeGallery.replaceChildren();
+    renderEquippedBadges(selected, badgeProgress);
 
     BADGES.forEach((badge) => {
       const state = badgeProgress[badge.id] || { current: 0, tier_index: -1, unlocked: false };
@@ -131,6 +207,7 @@ async function loadBadgeGallery() {
           else await remove(showcaseRef);
           selected.clear();
           nextSelection.forEach((badgeId) => selected.add(badgeId));
+          renderEquippedBadges(selected, badgeProgress);
         } catch (error) {
           equip.checked = selected.has(badge.id);
           console.error('Unable to save badge showcase selection:', error);

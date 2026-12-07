@@ -1,16 +1,7 @@
 body.auth-page {
-  --bg-card: var(--surface-raised, #1e1d2c);
-  --border-subtle: var(--line, #3a3650);
-  --text-primary: var(--text, #f3e8ff);
   min-height: 100vh;
-  background: var(--page, #0b0a14);
+  background: var(--bg-page);
   color: var(--text-primary);
-}
-
-html[data-maze-theme="light"] body.auth-page {
-  --bg-card: #fff;
-  --border-subtle: #d7dee9;
-  --text-primary: #1e293b;
 }
 
 .auth-page .auth-container {
@@ -175,7 +166,7 @@ html[data-maze-theme="light"] body.auth-page {
   border: 1px solid var(--border-subtle);
   border-radius: 12px;
   outline: 0;
-  background: var(--surface, #161522);
+  background: var(--bg-elevated);
   color: var(--text-primary);
   font-size: 15px;
   line-height: 1.3;
@@ -183,7 +174,7 @@ html[data-maze-theme="light"] body.auth-page {
 }
 
 .auth-page .form-group input::placeholder {
-  color: #8c82a7;
+  color: var(--text-secondary);
   opacity: 1;
 }
 

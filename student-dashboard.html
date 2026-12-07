@@ -10,23 +10,11 @@
   <style>
     html { scroll-behavior: smooth; scroll-padding-top: 88px; }
     .student-dashboard {
-      --bg-card: #1e293b;
-      --bg-subcard: #111827;
-      --border-subtle: #334155;
-      --text-primary: #f8fafc;
-      --text-secondary: #94a3b8;
+      --bg-subcard: var(--bg-elevated);
       display: grid;
       grid-template-columns: minmax(0, 1fr);
       max-width: 1380px;
       margin: 0 auto;
-    }
-
-    html[data-maze-theme="light"] .student-dashboard {
-      --bg-card: #fff;
-      --bg-subcard: #f8fafc;
-      --border-subtle: #cbd5e1;
-      --text-primary: #1e293b;
-      --text-secondary: #64748b;
     }
 
     .profile-nav-btn {
@@ -36,12 +24,12 @@
       cursor: pointer;
       padding: 6px 14px;
       border-radius: 20px;
-      background: #1e293b;
-      border: 1px solid #334155;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
       transition: all 0.2s ease;
     }
     .profile-nav-btn:hover {
-      background: #334155;
+      background: var(--bg-elevated);
       border-color: #3b82f6;
     }
     .profile-avatar-img {
@@ -52,7 +40,7 @@
       border: 2px solid #3b82f6;
     }
     .profile-name-text {
-      color: #f8fafc;
+      color: var(--text-primary);
       font-size: 14px;
       font-weight: 600;
     }
@@ -110,7 +98,7 @@
     .topic-progress-fill.is-high { background: linear-gradient(90deg, #10b981, #34d399); }
     .progress-tab:focus-visible, .question-history-card button:focus-visible { outline: 2px solid #38bdf8; outline-offset: 3px; }
     .history-details { flex: 1; min-width: min(100%, 260px); }
-    .history-session-details { display: grid; flex-basis: 100%; gap: 10px; padding-top: 12px; border-top: 1px solid #334155; }
+    .history-session-details { display: grid; flex-basis: 100%; gap: 10px; padding-top: 12px; border-top: 1px solid var(--border-subtle); }
     .history-session-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
     .history-session-heading h3 { margin: 0; font-size: 15px; }
     .history-session-summary { margin: 5px 0 0; color: var(--text-secondary); font-size: 12px; line-height: 1.5; }
@@ -119,7 +107,7 @@
     .history-meta { margin: 0; color: var(--text-secondary); font-size: 12px; line-height: 1.5; }
     .history-result { display: inline-block; margin-top: 8px; padding: 3px 8px; border-radius: 999px; background: rgba(52, 211, 153, .12); color: #6ee7b7; font-size: 11px; font-weight: 700; }
     .history-result.needs-review { background: rgba(251, 191, 36, .12); color: #fcd34d; }
-    .history-code { overflow-x: auto; margin: 8px 0; padding: 10px; border-radius: 6px; background: #030712; color: #bae6fd; font-size: 12px; white-space: pre-wrap; }
+    .history-code { overflow-x: auto; margin: 8px 0; padding: 10px; border-radius: 6px; background: var(--bg-elevated); color: var(--text-primary); font-size: 12px; white-space: pre-wrap; }
     .history-revision { flex-basis: 100%; padding: 16px; border: 1px solid var(--border-subtle); border-radius: 8px; background: var(--bg-subcard); }
     .history-revision-feedback { min-height: 22px; margin: 10px 0; color: #fcd34d; font-size: 13px; font-weight: 600; }
     .history-revision-feedback.correct { color: #6ee7b7; }
@@ -127,10 +115,10 @@
     .history-revision-actions { display: flex; gap: 8px; flex-wrap: wrap; }
     .history-revision-actions button { min-height: 40px; }
     .history-revision .mcq-options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
-    .history-revision .mcq-option-btn { display: flex; align-items: center; gap: 10px; padding: 12px; border: 2px solid #374151; border-radius: 10px; background: #1f2937; color: #fff; cursor: pointer; text-align: left; }
+    .history-revision .mcq-option-btn { display: flex; align-items: center; gap: 10px; padding: 12px; border: 2px solid var(--border-subtle); border-radius: 10px; background: var(--bg-elevated); color: var(--text-primary); cursor: pointer; text-align: left; }
     .history-revision .mcq-option-btn.is-correct { border-color: #10b981; background: #064e3b; }
     .history-revision .mcq-option-btn.is-incorrect { border-color: #ef4444; background: #7f1d1d; }
-    .history-revision .drag-item, .history-revision .drag-block { color: #fff; }
+    .history-revision .drag-item, .history-revision .drag-block { color: var(--text-primary); }
     .history-revision .drag-item { margin-bottom: 6px; }
     .history-revision .code-line { font-family: monospace; }
     .student-dashboard .empty-state-link { color: #7dd3fc; text-decoration: none; font-weight: 600; }
@@ -212,8 +200,8 @@
         <div class="dash-card" id="join-class">
           <h3>Join a class session</h3>
           <p>Enter the session PIN from your lecturer to join a live MazeProg challenge.</p>
-          <label for="sessionPinInput" style="display:block; color:#94a3b8; font-size:12px; margin-bottom:6px;">Session PIN</label>
-          <input type="text" id="sessionPinInput" inputmode="numeric" autocomplete="one-time-code" placeholder="Enter your session PIN" aria-label="Session PIN" style="width:100%; padding:0.65rem; margin-bottom:0.6rem; background:#0f172a; color:white; border:1px solid #334155; border-radius:6px;">
+          <label for="sessionPinInput" style="display:block; color:var(--text-secondary); font-size:12px; margin-bottom:6px;">Session PIN</label>
+          <input type="text" id="sessionPinInput" inputmode="numeric" autocomplete="one-time-code" placeholder="Enter your session PIN" aria-label="Session PIN" style="width:100%; padding:0.65rem; margin-bottom:0.6rem; background:var(--bg-elevated); color:var(--text-primary); border:1px solid var(--border-subtle); border-radius:6px;">
           <button id="joinSessionBtn" class="btn btn-primary" type="button" style="width: 100%;">Join session</button>
         </div>
 

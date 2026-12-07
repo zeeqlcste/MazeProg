@@ -10,10 +10,10 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
     body.lecturer-profile-page {
-      --profile-control-bg: #030712;
-      --profile-control-text: #f8fafc;
-      --profile-control-border: #1f2937;
-      --profile-label: #9ca3af;
+      --profile-control-bg: var(--bg-elevated);
+      --profile-control-text: var(--text-primary);
+      --profile-control-border: var(--border-subtle);
+      --profile-label: var(--text-secondary);
       min-height: 100vh;
       display: flex;
       align-items: center;
@@ -22,10 +22,10 @@
     }
 
     html[data-maze-theme="light"] body.lecturer-profile-page {
-      --profile-control-bg: #fff;
-      --profile-control-text: #1e293b;
-      --profile-control-border: #cbd5e1;
-      --profile-label: #64748b;
+      --profile-control-bg: var(--bg-card);
+      --profile-control-text: var(--text-primary);
+      --profile-control-border: var(--border-subtle);
+      --profile-label: var(--text-secondary);
     }
 
     body.lecturer-profile-page .profile-card {
@@ -38,7 +38,7 @@
 
     .header-title {
       margin-bottom: 20px;
-      color: #f3f4f6;
+      color: var(--text-primary);
       font-size: 20px;
       font-weight: 700;
       text-align: center;
@@ -116,8 +116,8 @@
     .form-control:disabled { opacity: .5; cursor: not-allowed; }
     .profile-actions { display: grid; gap: 9px; margin-top: 10px; }
     .profile-actions button { width: 100%; min-height: 42px; cursor: pointer; }
-    .btn-save { border: 0; border-radius: 8px; background: #10b981; color: #fff; font-size: 14px; font-weight: 700; }
-    .btn-save:hover { background: #059669; }
+    .btn-save { border: 0; border-radius: 8px; background: #047857; color: #fff; font-size: 14px; font-weight: 700; }
+    .btn-save:hover { background: #065f46; }
     .profile-back { border: 1px solid var(--profile-control-border); border-radius: 8px; background: transparent; color: var(--profile-control-text); }
     #profileStatus { min-height: 20px; margin-top: 12px; color: var(--profile-label); text-align: center; font-size: 13px; }
 

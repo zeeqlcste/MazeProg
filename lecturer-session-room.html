@@ -25,8 +25,8 @@
     .lb-status-playing { color: #6ee7b7; font-weight: 600; }
     .lb-status-idle { color: #fcd34d; font-weight: 600; }
     .lb-status-finished { color: #c084fc; font-weight: 600; }
-    .lb-status-waiting { color: #94a3b8; font-weight: 600; }
-    .lb-table td.lb-empty { text-align: center; color: #94a3b8; padding: 24px; }
+    .lb-status-waiting { color: var(--text-secondary); font-weight: 600; }
+    .lb-table td.lb-empty { text-align: center; color: var(--text-secondary); padding: 24px; }
     .lb-movement { min-width: 88px; font-size: 11px; font-weight: 800; white-space: nowrap; }
     .lb-movement.is-up { color: #6ee7b7; }
     .lb-movement.is-down { color: #fca5a5; }
@@ -40,37 +40,37 @@
     .qr-code-button svg { width: 17px; height: 17px; fill: none; stroke: #c084fc; stroke-width: 1.8; }
     .projector-qr-overlay { position: fixed; inset: 0; z-index: 120; display: grid; place-items: center; overflow-y: auto; padding: 20px; background: rgba(3, 7, 18, .82); backdrop-filter: blur(7px); }
     .projector-qr-overlay[hidden] { display: none; }
-    .projector-qr-dialog { position: relative; display: grid; width: min(100%, 480px); justify-items: center; gap: 14px; padding: 30px 28px 26px; border: 1px solid var(--border-subtle, #334155); border-radius: 20px; background: var(--bg-card, #1e293b); color: var(--text-primary, #f8fafc); box-shadow: 0 24px 70px rgba(0, 0, 0, .42); text-align: center; }
-    html[data-maze-theme="light"] .projector-qr-dialog { --bg-card: #fff; --border-subtle: #cbd5e1; --text-primary: #1e293b; --text-secondary: #475569; }
-    .projector-qr-dialog h2 { margin: 0; color: var(--text-primary, #f8fafc); font-family: Inter, Poppins, system-ui, sans-serif; font-size: 22px; }
-    .projector-qr-dialog p { margin: 0; color: var(--text-secondary, #94a3b8); font-size: 13px; }
-    .projector-qr-close { position: absolute; top: 10px; right: 12px; display: grid; width: 36px; height: 36px; place-items: center; border: 1px solid var(--border-subtle, #334155); border-radius: 10px; background: transparent; color: var(--text-primary, #f8fafc); font-size: 22px; cursor: pointer; }
+    .projector-qr-dialog { position: relative; display: grid; width: min(100%, 480px); justify-items: center; gap: 14px; padding: 30px 28px 26px; border: 1px solid var(--border-subtle); border-radius: 20px; background: var(--bg-card); color: var(--text-primary); box-shadow: 0 24px 70px rgba(0, 0, 0, .42); text-align: center; }
+    .projector-qr-dialog h2 { margin: 0; color: var(--text-primary); font-family: Inter, Poppins, system-ui, sans-serif; font-size: 22px; }
+    .projector-qr-dialog p { margin: 0; color: var(--text-secondary); font-size: 13px; }
+    .projector-qr-close { position: absolute; top: 10px; right: 12px; display: grid; width: 36px; height: 36px; place-items: center; border: 1px solid var(--border-subtle); border-radius: 10px; background: transparent; color: var(--text-primary); font-size: 22px; cursor: pointer; }
     .projector-qr-frame { display: grid; width: 292px; height: 292px; place-items: center; padding: 16px; border: 1px solid #e2e8f0; border-radius: 14px; background: #fff; }
     #projectorQrCode { display: grid; width: 100%; min-width: 1px; min-height: 1px; place-items: center; }
     #projectorQrCode img, #projectorQrCode canvas { display: block; max-width: 100%; height: auto; }
-    .projector-session-pin { color: var(--text-primary, #f8fafc); font-family: Inter, Poppins, system-ui, sans-serif; font-size: clamp(32px, 8vw, 44px); font-weight: 800; letter-spacing: .16em; line-height: 1; }
-    .copy-join-link { min-height: 44px; padding: 10px 20px; border: 0; border-radius: 999px; background: #a855f7; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
-    .copy-join-link:hover { background: #9333ea; }
+    .projector-session-pin { color: var(--text-primary); font-family: Inter, Poppins, system-ui, sans-serif; font-size: clamp(32px, 8vw, 44px); font-weight: 800; letter-spacing: .16em; line-height: 1; }
+    .copy-join-link { min-height: 44px; padding: 10px 20px; border: 0; border-radius: 999px; background: var(--purple-deep); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+    .copy-join-link:hover { background: var(--purple); }
     .copy-join-feedback { min-height: 18px; color: #6ee7b7 !important; font-size: 12px !important; }
+    html[data-maze-theme="light"] .copy-join-feedback { color: #047857 !important; }
     .session-podium { margin: 0 0 18px; }
-    .session-podium h3 { margin: 0 0 12px; color: #f8fafc; }
+    .session-podium h3 { margin: 0 0 12px; color: var(--text-primary); }
     .podium-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: end; }
-    .podium-card { display: grid; justify-items: center; gap: 7px; padding: 15px 10px; border: 1px solid #475569; border-radius: 12px 12px 7px 7px; background: linear-gradient(180deg, #1e293b, #0f172a); text-align: center; animation: podium-rise .65s cubic-bezier(.2,.8,.2,1) both; }
+    .podium-card { display: grid; justify-items: center; gap: 7px; padding: 15px 10px; border: 1px solid var(--border-subtle); border-radius: 12px 12px 7px 7px; background: linear-gradient(180deg, var(--bg-card), var(--bg-elevated)); text-align: center; animation: podium-rise .65s cubic-bezier(.2,.8,.2,1) both; }
     .podium-card.place-1 { min-height: 182px; border-color: #fbbf24; box-shadow: 0 0 22px rgba(251,191,36,.23); }
     .podium-card.place-2 { min-height: 148px; border-color: #cbd5e1; animation-delay: .12s; }
     .podium-card.place-3 { min-height: 126px; border-color: #b7794b; animation-delay: .24s; }
-    .podium-avatar { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; background: #334155; border: 2px solid currentColor; }
+    .podium-avatar { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; background: var(--bg-elevated); border: 2px solid currentColor; }
     .podium-card.place-1 .podium-avatar { color: #fbbf24; }
     .podium-card.place-2 .podium-avatar { color: #cbd5e1; }
     .podium-card.place-3 .podium-avatar { color: #b7794b; }
     .podium-badges, .equipped-badges { display: flex; flex-wrap: wrap; gap: 4px; }
-    .equipped-badge { display: inline-flex; gap: 3px; align-items: center; padding: 2px 6px; border: 1px solid #475569; border-radius: 999px; color: #cbd5e1; font-size: 10px; white-space: nowrap; }
-    .equipped-badge.tier-bronze { border-color: #b7794b; color: #fbbf24; }
-    .equipped-badge.tier-silver { border-color: #cbd5e1; color: #e2e8f0; }
-    .equipped-badge.tier-gold { border-color: #fbbf24; color: #fde68a; }
-    .equipped-badge.tier-platinum { border-color: #67e8f9; color: #a5f3fc; }
+    .equipped-badge { display: inline-flex; gap: 3px; align-items: center; padding: 2px 6px; border: 1px solid var(--border-subtle); border-radius: 999px; color: var(--text-secondary); font-size: 10px; white-space: nowrap; }
+    .equipped-badge.tier-bronze { border-color: #b7794b; color: var(--text-primary); }
+    .equipped-badge.tier-silver { border-color: #cbd5e1; color: var(--text-primary); }
+    .equipped-badge.tier-gold { border-color: #fbbf24; color: var(--text-primary); }
+    .equipped-badge.tier-platinum { border-color: #67e8f9; color: var(--text-primary); }
     .player-identity { display: inline-flex; align-items: center; gap: 7px; margin-right: 6px; }
-    .lb-avatar, .session-chip-avatar { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; background: #334155; border: 1px solid #475569; }
+    .lb-avatar, .session-chip-avatar { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; background: var(--bg-elevated); border: 1px solid var(--border-subtle); }
     @keyframes podium-rise { from { opacity: 0; transform: translateY(36px) scale(.93); } to { opacity: 1; transform: translateY(0) scale(1); } }
     @media (prefers-reduced-motion: reduce) {
       .podium-card { animation-duration: .01ms; }
@@ -79,7 +79,7 @@
   </style>
   
 </head>
-<body id="lobbyBody" class="lecturer-page session-room-page" style="background: #0f172a; transition: background 0.3s;">
+<body id="lobbyBody" class="lecturer-page session-room-page" style="background: var(--bg-page); transition: background 0.3s;">
   <div class="dashboard-container lecturer-container" style="padding: 20px; max-width: 1100px; margin: 0 auto;">
     
     <!-- Top Header Navigation -->
@@ -101,17 +101,17 @@
     </header>
 
     <!-- Theme Header Banner -->
-    <div id="themeBanner" style="padding: 20px; border-radius: 12px; margin-bottom: 25px; border: 2px solid #38bdf8; background: linear-gradient(135deg, #1e293b, #0f172a); display: flex; justify-content: space-between; align-items: center;">
+    <div id="themeBanner" style="padding: 20px; border-radius: 12px; margin-bottom: 25px; border: 2px solid #38bdf8; background: linear-gradient(135deg, var(--bg-elevated), var(--bg-card)); display: flex; justify-content: space-between; align-items: center;">
       <div>
-        <span id="themeBadge" style="background: #38bdf8; color: #000; font-weight: bold; padding: 4px 10px; border-radius: 4px; font-size: 12px; text-transform: uppercase;">Theme</span>
-        <h2 id="sessionTitleDisplay" style="color: #fff; margin: 10px 0 5px 0;">Loading Session...</h2>
-        <p id="bannerHint" style="color: #cbd5e1; margin: 0; font-size: 13px;">Students are joining using the PIN above.</p>
+        <span id="themeBadge" style="background: #38bdf8; color: var(--text-on-bright-accent); font-weight: bold; padding: 4px 10px; border-radius: 4px; font-size: 12px; text-transform: uppercase;">Theme</span>
+        <h2 id="sessionTitleDisplay" style="color: var(--text-primary); margin: 10px 0 5px 0;">Loading Session...</h2>
+        <p id="bannerHint" style="color: var(--text-secondary); margin: 0; font-size: 13px;">Students are joining using the PIN above.</p>
       </div>
-      <button id="startGameBtn" class="btn btn-primary" style="padding: 12px 24px; font-size: 16px; font-weight: bold; background: #10b981; border: none;">🚀 START GAME NOW</button>
+      <button id="startGameBtn" class="btn btn-primary" style="padding: 12px 24px; font-size: 16px; font-weight: bold; background: #047857; border: none;">🚀 START GAME NOW</button>
     </div>
 
     <!-- Live Leaderboard (shown after the game starts) -->
-    <section id="leaderboardPanel" class="surface-panel" style="display: none; background: #1e293b; padding: 20px; border-radius: 8px; border: 1px solid #334155;" aria-live="polite">
+    <section id="leaderboardPanel" class="surface-panel" style="display: none; background: var(--bg-card); padding: 20px; border-radius: 8px; border: 1px solid var(--border-subtle);" aria-live="polite">
       <div class="lb-header">
         <h3>🏆 Live Leaderboard</h3>
         <div id="leaderboardSummary" class="lb-summary"></div>
@@ -140,10 +140,10 @@
     <div id="lobbyGrid" style="display: grid; grid-template-columns: 1fr 1.5fr; gap: 20px;">
       
       <!-- Left Column: Connected Players List -->
-      <div class="surface-panel" style="background: #1e293b; padding: 20px; border-radius: 8px; border: 1px solid #334155;">
+      <div class="surface-panel" style="background: var(--bg-card); padding: 20px; border-radius: 8px; border: 1px solid var(--border-subtle);">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
-          <h3 style="color: #38bdf8; margin: 0;">Joined Students</h3>
-          <span id="playerCount" style="background: #0f172a; color: #10b981; padding: 2px 8px; border-radius: 12px; font-weight: bold; font-size: 12px;">0 Players</span>
+          <h3 style="color: var(--sky); margin: 0;">Joined Students</h3>
+          <span id="playerCount" style="background: var(--bg-elevated); color: #10b981; padding: 2px 8px; border-radius: 12px; font-weight: bold; font-size: 12px;">0 Players</span>
         </div>
         <div id="playersList" style="display: flex; flex-wrap: wrap; gap: 8px; max-height: 400px; overflow-y: auto;">
           <p style="color: #64748b; font-size: 13px;">Waiting for students to join...</p>
@@ -151,9 +151,9 @@
       </div>
 
       <!-- Right Column: Manage Selected Questions (List, Add, Delete, Reorder) -->
-      <div class="surface-panel" style="background: #1e293b; padding: 20px; border-radius: 8px; border: 1px solid #334155;">
+      <div class="surface-panel" style="background: var(--bg-card); padding: 20px; border-radius: 8px; border: 1px solid var(--border-subtle);">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
-          <h3 style="color: #38bdf8; margin: 0;">Manage Session Questions</h3>
+          <h3 style="color: var(--sky); margin: 0;">Manage Session Questions</h3>
           <button id="openAddQuestionModalBtn" class="btn btn-outline" style="font-size: 12px;">+ Add Set from Bank</button>
         </div>
 
@@ -167,9 +167,9 @@
 
   <!-- Modal: Add Extra Sets from Question Bank -->
   <div id="addSetModal" class="modal" style="display: none;">
-    <div class="modal-content" style="max-width: 500px; background: #1e293b; color: #fff; padding: 20px; border-radius: 8px;">
+    <div class="modal-content" style="max-width: 500px; background: var(--bg-card); color: var(--text-primary); padding: 20px; border-radius: 8px;">
       <span id="closeAddSetModalBtn" style="float: right; cursor: pointer; font-size: 20px;">&times;</span>
-      <h3 style="color: #38bdf8;">Add Question Set to this Session</h3>
+      <h3 style="color: var(--sky);">Add Question Set to this Session</h3>
       <div id="bankSetsContainer" style="margin: 15px 0; max-height: 250px; overflow-y: auto;"></div>
       <button id="confirmAddSetsBtn" class="btn btn-primary" style="width: 100%;">Add Selected Sets</button>
     </div>
