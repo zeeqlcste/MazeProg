@@ -108,11 +108,4 @@ document.getElementById('backToLecturerDashboard').addEventListener('click', () 
   window.location.href = 'lecturer-dashboard.html';
 });
 
-document.getElementById('lecturerLogoutBtn').addEventListener('click', () => {
-  if (confirm('Are you sure you want to log out?')) {
-    localStorage.removeItem('loggedInUser');
-    window.location.href = 'login.html';
-  }
-});
-
 loadProfile();

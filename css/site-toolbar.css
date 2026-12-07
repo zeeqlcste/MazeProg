@@ -1,0 +1,396 @@
+html[data-maze-theme="light"] {
+  color-scheme: light;
+}
+
+.mazeprog-toolbar {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 300;
+  display: flex;
+  min-height: 62px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 7px clamp(14px, 2.5vw, 36px);
+  border-bottom: 1px solid rgba(148, 163, 184, .2);
+  background: rgba(15, 23, 42, .94);
+  box-shadow: 0 8px 26px rgba(2, 6, 23, .18);
+  backdrop-filter: blur(14px);
+}
+
+body {
+  padding-top: 72px !important;
+}
+
+html body :is(.student-sidebar, .lecturer-sidebar) {
+  top: 62px;
+}
+
+html body :is(.student-sidebar__mobile-toggle, .lecturer-sidebar__mobile-toggle) {
+  top: 72px;
+}
+
+html body :is(.student-sidebar__backdrop, .lecturer-sidebar__backdrop) {
+  top: 62px;
+}
+
+html[data-maze-layout="sidebar"] body {
+  padding-top: 0 !important;
+}
+
+html[data-maze-layout="sidebar"] body :is(.student-sidebar, .lecturer-sidebar) {
+  top: 0;
+}
+
+html[data-maze-layout="sidebar"] body :is(.student-sidebar__mobile-toggle, .lecturer-sidebar__mobile-toggle) {
+  top: 10px;
+}
+
+html[data-maze-layout="sidebar"] body :is(.student-sidebar__backdrop, .lecturer-sidebar__backdrop) {
+  top: 0;
+}
+
+.mazeprog-toolbar__brand {
+  display: inline-flex;
+  min-width: 46px;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  text-decoration: none;
+}
+
+.mazeprog-toolbar__brand.site-brand,
+.mazeprog-toolbar__brand.site-brand--auth {
+  width: auto;
+  margin: 0;
+  justify-content: flex-start;
+}
+
+.mazeprog-toolbar__brand img {
+  display: block;
+  width: 52px;
+  height: 44px;
+  object-fit: contain;
+  filter: drop-shadow(0 0 9px rgba(56, 189, 248, .25));
+}
+
+.mazeprog-toolbar__brand:focus-visible,
+.mazeprog-toolbar__button:focus-visible {
+  outline: 2px solid #7dd3fc;
+  outline-offset: 3px;
+}
+
+.mazeprog-toolbar__actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 9px;
+  margin-left: auto;
+}
+
+.mazeprog-toolbar__auth-link {
+  display: inline-flex !important;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  margin: 0 !important;
+  padding: 8px 18px !important;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.mazeprog-toolbar__button {
+  min-height: 38px;
+  padding: 8px 12px;
+  border: 1px solid #475569;
+  border-radius: 9px;
+  background: #1e293b;
+  color: #e2e8f0;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background .18s ease, border-color .18s ease, transform .18s ease;
+}
+
+.mazeprog-toolbar__theme {
+  display: grid;
+  width: 40px;
+  min-width: 40px;
+  height: 40px;
+  place-items: center;
+  padding: 9px;
+}
+
+.mazeprog-toolbar__theme svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.mazeprog-theme-fab {
+  position: fixed;
+  top: 12px;
+  right: 16px;
+  z-index: 310;
+  border-color: rgba(148, 163, 184, .35);
+  background: rgba(30, 41, 59, .92);
+  box-shadow: 0 8px 24px rgba(2, 6, 23, .28);
+  backdrop-filter: blur(12px);
+}
+
+.mazeprog-toolbar__button:hover {
+  transform: translateY(-1px);
+  border-color: #7dd3fc;
+  background: #26364d;
+}
+
+html[data-maze-theme="light"] .mazeprog-toolbar {
+  border-bottom-color: #d7dee9;
+  background: rgba(255, 255, 255, .95);
+  box-shadow: 0 8px 26px rgba(15, 23, 42, .1);
+}
+
+html[data-maze-theme="light"] .mazeprog-toolbar__button {
+  border-color: #cbd5e1;
+  background: #f8fafc;
+  color: #1e293b;
+}
+
+html[data-maze-theme="light"] .mazeprog-theme-fab {
+  border-color: #cbd5e1;
+  background: rgba(255, 255, 255, .95);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, .14);
+}
+
+html[data-maze-theme="light"] .mazeprog-toolbar__button:hover {
+  border-color: #0284c7;
+  background: #e0f2fe;
+}
+
+html[data-maze-theme="light"] body:not(.student-arena) {
+  background-color: #f1f5f9 !important;
+  background-image: none !important;
+  color: #1e293b !important;
+}
+
+html[data-maze-theme="light"] body:not(.student-arena)::before,
+html[data-maze-theme="light"] body:not(.student-arena)::after {
+  display: none !important;
+}
+
+html[data-maze-theme="light"] body:not(.student-arena) :not(code):not(pre):not(svg):not(path):not(canvas):not(button):not(a) {
+  color: #1e293b !important;
+}
+
+html[data-maze-theme="light"] body:not(.student-arena) :is(
+  .game-card, .game-summary, .auth-card, .profile-card, .dash-card,
+  .surface-panel, .lesson-panel, .module-panel, .learning-panel,
+  .analytics-section, .chart-panel-box, .analytics-card, .question-card,
+  .question-box, .whiteboard-panel, .whiteboard-toolbar, .session-podium,
+  .live-ranking-card, .achievement-card, .history-revision, .mistake-review-card,
+  .recommended-practice, .student-summary-card, .badge-summary-card,
+  .feature-card, .mech-card, .cta-box, .profile-panel
+) {
+  border-color: #cbd5e1 !important;
+  background-color: #fff !important;
+  background-image: none !important;
+  color: #1e293b !important;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, .07) !important;
+}
+
+html[data-maze-theme="light"] body:not(.student-arena) :is(
+  [class*="panel"], [class*="card"], [class*="modal"], [class*="box"]
+) {
+  border-color: #d7dee9;
+  background-color: #fff;
+  color: #1e293b;
+}
+
+html[data-maze-theme="light"] body:not(.student-arena) :is(
+  .student-sidebar, .lecturer-sidebar, .module-panel,
+  .history-question-row, .mistake-review-answers p, .history-code,
+  .achievement-tier, .topic-check, .badge-gallery-card,
+  .topic-mastery-row, .question-history-card, .history-session-card,
+  .live-rank-row, .podium-card, .live-podium-card,
+  .editor-line, .parsons-card, .fitb-terminal-wrapper,
+  .terminal-header, .terminal-body, .lesson-section
+) {
+  border-color: #d7dee9 !important;
+  background-color: #f8fafc !important;
+  color: #1e293b !important;
+}
+
+html[data-maze-theme="light"] body:not(.student-arena) :is(input, select, textarea, .term-input, .custom-select) {
+  border-color: #cbd5e1 !important;
+  background-color: #fff !important;
+  color: #1e293b !important;
+}
+
+html[data-maze-theme="light"] body:not(.student-arena) :is(
+  [style*="#0f172a"], [style*="#111827"], [style*="#1e293b"],
+  [style*="#030712"], [style*="#090d16"], [style*="#0b1329"],
+  [style*="#0b0f19"], [style*="#1f2937"], [style*="#161522"],
+  [style*="#020617"], [style*="background: #000"]
+) {
+  border-color: #cbd5e1 !important;
+  background-color: #f8fafc !important;
+  background-image: none !important;
+  color: #1e293b !important;
+}
+
+html[data-maze-theme="light"] body:not(.student-arena) button:not(.btn-primary):not(.leaderboard-continue) {
+  border-color: #cbd5e1;
+  background-color: #fff;
+  color: #1e293b;
+}
+
+html[data-maze-theme="light"] body .waiting-card {
+  border-color: #dbe4f0 !important;
+  background: linear-gradient(150deg, #fff, #f8fbff) !important;
+  color: #1e293b !important;
+  box-shadow: 0 28px 72px rgba(30, 41, 59, .14), inset 0 1px #fff !important;
+}
+
+html[data-maze-theme="light"] body .waiting-card .session-topic-title {
+  color: #172033 !important;
+}
+
+html[data-maze-theme="light"] body .waiting-card .waiting-eyebrow {
+  color: #0369a1 !important;
+}
+
+html[data-maze-theme="light"] body .waiting-card .waiting-description {
+  color: #526174 !important;
+}
+
+html[data-maze-theme="light"] body .waiting-card .waiting-description strong {
+  color: #7e22ce !important;
+}
+
+html[data-maze-theme="light"] body .waiting-card .waiting-detail {
+  border-color: #dbe4f0 !important;
+  background: #f1f5f9 !important;
+}
+
+html[data-maze-theme="light"] body .waiting-card .detail-label {
+  color: #64748b !important;
+}
+
+html[data-maze-theme="light"] body .waiting-card .pin-badge {
+  color: #0284c7 !important;
+}
+
+html[data-maze-theme="light"] body .waiting-card .theme-value {
+  color: #7c3aed !important;
+}
+
+html[data-maze-theme="light"] body .waiting-card .status-text {
+  border-color: rgba(5, 150, 105, .2) !important;
+  background: rgba(16, 185, 129, .08) !important;
+  color: #047857 !important;
+}
+
+html[data-maze-theme="light"] body .waiting-card .btn-leave {
+  border-color: rgba(220, 38, 38, .3) !important;
+  background: #fff !important;
+  color: #b91c1c !important;
+}
+
+html[data-maze-theme="light"] body .waiting-card .btn-leave:hover {
+  background: #fef2f2 !important;
+}
+
+html[data-maze-theme="light"] body .mazeprog-toolbar__actions .spotify-launch {
+  border-color: #d1d5db;
+  background: rgba(255, 255, 255, .9);
+  color: #14532d;
+}
+
+html[data-maze-theme="light"] body:not(.student-arena) :is(.btn-primary, .btn-primary *, .leaderboard-continue, .leaderboard-continue *) {
+  color: #fff !important;
+}
+
+html[data-maze-theme="light"] body:not(.student-arena) :is(a, .btn-outline) {
+  color: #0369a1;
+}
+
+html[data-maze-theme="light"] body:not(.student-arena) :is(.site-brand img, .mazeprog-toolbar img, img, video, canvas) {
+  filter: none;
+}
+
+html[data-maze-theme="light"] body:not(.student-arena) :is(.q-code, .lesson-code-wrap, .lesson-code, .code-editor, .code-line, .whiteboard-canvas) {
+  background-color: #e9eef5 !important;
+  border-color: #cbd5e1 !important;
+  color: #172033 !important;
+}
+
+html[data-maze-theme="light"] body:not(.student-arena) :is(.q-code, .lesson-code, .code-line) :is(.keyword, .string, .number, .comment) {
+  color: #334155 !important;
+}
+
+html[data-maze-theme="light"] body:not(.student-arena) :is(.mission-progress-track, .course-progress, .lb-bar, .achievement-progress) {
+  background-color: #dbe3ee !important;
+}
+
+html[data-maze-theme="light"] body:not(.student-arena) :is(.navbar, .analytics-navbar) {
+  border-color: #d7dee9 !important;
+  background: rgba(255, 255, 255, .9) !important;
+}
+
+html[data-maze-theme="light"] body:not(.student-arena) :is(.hero, .features-section, .mechanisms-section, .cta-section, .footer) {
+  background: #f1f5f9 !important;
+  background-image: none !important;
+}
+
+html[data-maze-theme="light"] body:not(.student-arena) .liquid-hero-overlay {
+  display: none !important;
+}
+
+html[data-maze-theme="light"] body:not(.student-arena) .hero h1 {
+  background: none !important;
+  color: #172554 !important;
+  -webkit-text-fill-color: #172554 !important;
+  filter: none !important;
+}
+
+html[data-maze-theme="light"] body:not(.student-arena) :is(.section-title, .section-subtitle, .hero p, .mech-card h3, .feature-card h3, .cta-box h2) {
+  color: #1e293b !important;
+}
+
+@media (max-width: 600px) {
+  .mazeprog-toolbar {
+    min-height: 56px;
+    padding-inline: 10px;
+  }
+
+  body { padding-top: 66px !important; }
+
+  .mazeprog-toolbar__brand img {
+    width: 45px;
+    height: 40px;
+  }
+
+  .mazeprog-toolbar__actions { gap: 6px; }
+  .mazeprog-toolbar__button { min-height: 36px; padding: 7px 9px; font-size: 11px; }
+  .mazeprog-toolbar__theme { width: 38px; min-width: 38px; height: 38px; padding: 8px; }
+  .mazeprog-toolbar__auth-link { min-height: 38px; padding: 7px 11px !important; font-size: 12px; }
+  .mazeprog-theme-fab { top: 10px; right: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mazeprog-toolbar__button { transition: none; }
+}
+
+@media print {
+  .mazeprog-toolbar { display: none !important; }
+  body { padding-top: 0 !important; }
+}

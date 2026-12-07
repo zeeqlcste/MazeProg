@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>MazeProg | Game Arena</title>
   <link rel="stylesheet" href="css/style.css">
+  <script defer src="js/site-toolbar.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
     body { background: #090d16; color: #fff; min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 20px; }
@@ -162,6 +163,7 @@
       *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
     }
   </style>
+  <link rel="stylesheet" href="css/game-themes.css">
 </head>
 <body class="student-arena">
 
@@ -169,10 +171,12 @@
     <a class="site-brand site-brand--micro" href="student-dashboard.html" aria-label="MazeProg student dashboard"><img src="assets/mazeprog-logo.png" alt="MazeProg"></a>
     <div class="top-bar">
       <span id="mechBadge" class="badge">MECHANISM</span>
+      <span id="roomPinBadge" class="room-pin-badge">PIN: ------</span>
       <span id="questionProgress" style="font-size: 14px; color: #9ca3af;">Question 1</span>
       <div class="top-actions">
+        <span id="streakDisplay" class="streak-badge" aria-live="polite">Streak: 0</span>
         <div id="scoreDisplay" class="score-badge">Score: 0</div>
-        <button id="soundToggle" class="sound-toggle" type="button" aria-pressed="true" aria-label="Turn sound off">Sound: On</button>
+        <button id="soundToggle" class="sound-toggle" data-maze-toolbar-action type="button" aria-pressed="true" aria-label="Turn sound off" title="Turn sound off">Sound: On</button>
       </div>
     </div>
 
@@ -208,13 +212,13 @@
       </div>
     </section>
 
-    <div style="margin-bottom: 18px; background: rgba(15, 23, 42, 0.6); padding: 10px 14px; border-radius: 8px;">
+    <div class="question-timer" style="margin-bottom: 18px; background: rgba(15, 23, 42, 0.6); padding: 10px 14px; border-radius: 8px;">
       <div style="display: flex; justify-content: space-between; margin-bottom: 6px; color: #94a3b8; font-size: 13px;">
         <span>Time left</span>
         <span id="questionTimerText" style="color: #38bdf8; font-weight: bold;">--s</span>
       </div>
-      <div style="height: 6px; background: #1e293b; border-radius: 4px; overflow: hidden;">
-        <div id="questionTimerBar" style="width: 100%; height: 100%; background: #10b981; transition: width 1s linear, background-color 0.3s;"></div>
+      <div class="question-timer-track" style="height: 6px; background: #1e293b; border-radius: 4px; overflow: hidden;">
+        <div id="questionTimerBar" class="question-timer-fill" style="width: 100%; height: 100%; background: #10b981; transition: width 1s linear, background-color 0.3s;"></div>
       </div>
     </div>
 

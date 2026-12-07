@@ -6,7 +6,14 @@ import { renderMCQ } from "./mechanisms/mcq-mechanism.js";
 import { renderBugSniper as renderFindBug } from "./mechanisms/bug-mechanism.js";
 import { renderDragDrop as renderRearrange } from "./mechanisms/dragdrop-mechanism.js";
 import { renderCatchCollect } from "./mechanisms/catch-mechanism.js";
-import { isGameSoundEnabled, playGameSound, setGameSoundEnabled } from "./game-audio.js";
+import {
+  isGameSoundEnabled,
+  playGameSound,
+  setGameSoundEnabled,
+  setGameTheme,
+  startThemeMusic,
+  stopThemeMusic
+} from "./game-audio.js";
 import { BADGES, BADGE_TIERS, evaluateBadgeProgress } from "./badge-system.js";
 
 const urlParams = new URLSearchParams(window.location.search);
@@ -42,6 +49,10 @@ const liveRankingMessage = document.getElementById('liveRankingMessage');
 const livePodium = document.getElementById('livePodium');
 const leaderboardCountdown = document.getElementById('leaderboardCountdown');
 const leaderboardContinueBtn = document.getElementById('leaderboardContinueBtn');
+const roomPinBadge = document.getElementById('roomPinBadge');
+const streakDisplay = document.getElementById('streakDisplay');
+const gameThemes = ['cyberpunk', 'dungeon', 'space', 'forest'];
+let activeGameTheme = 'cyberpunk';
 
 const MECHANISM_RULES = {
   mcq: { label: 'MCQ', minTime: 20, maxTime: 30, defaultTime: 25, basePoints: 100 },
@@ -95,6 +106,35 @@ let leaderboardCountdownInterval = null;
 let nextQuestionDeadline = 0;
 const leaderboardPopupDuration = 5000;
 
+function normalizeGameTheme(theme) {
+  const normalizedTheme = String(theme || '').trim().toLowerCase();
+  const compatibleTheme = normalizedTheme === 'galaxy' ? 'space' : normalizedTheme;
+  return gameThemes.includes(compatibleTheme) ? compatibleTheme : 'cyberpunk';
+}
+
+function applyGameTheme(theme) {
+  const nextTheme = normalizeGameTheme(theme);
+  const themeChanged = activeGameTheme !== nextTheme;
+  activeGameTheme = nextTheme;
+  document.body.classList.remove(...gameThemes.map((name) => `theme-${name}`));
+  document.body.classList.add(`theme-${activeGameTheme}`);
+  document.body.dataset.gameTheme = activeGameTheme;
+  if (themeChanged) setGameTheme(activeGameTheme);
+}
+
+applyGameTheme('cyberpunk');
+if (roomPinBadge) roomPinBadge.textContent = `PIN: ${currentPin || '------'}`;
+
+function unlockThemeMusic() {
+  document.removeEventListener('pointerdown', unlockThemeMusic);
+  document.removeEventListener('keydown', unlockThemeMusic);
+  startThemeMusic(activeGameTheme);
+}
+
+document.addEventListener('pointerdown', unlockThemeMusic, { passive: true });
+document.addEventListener('keydown', unlockThemeMusic);
+window.addEventListener('pagehide', stopThemeMusic, { once: true });
+
 soundToggle.addEventListener('click', () => {
   const enabled = !isGameSoundEnabled();
   setGameSoundEnabled(enabled);
@@ -108,12 +148,15 @@ leaderboardContinueBtn.addEventListener('click', advanceAfterLeaderboard);
 const sessionRef = ref(database, `GAME_SESSIONS/${currentPin}`);
 onValue(sessionRef, async (snapshot) => {
   if (!snapshot.exists()) {
+    stopThemeMusic();
     alert("This game session has ended.");
     window.location.href = 'student-dashboard.html';
     return;
   }
 
   const sessionData = snapshot.val();
+  applyGameTheme(sessionData.theme);
+  if (sessionData.status === 'ENDED') stopThemeMusic();
   renderLiveRanking(sessionData.players || {}, sessionData.status);
   if (sessionData.compiled_questions && sessionData.compiled_questions.length > 0) {
     // Hanya muat sekali sahaja pada permulaan
@@ -130,6 +173,7 @@ onValue(sessionRef, async (snapshot) => {
       currentStreak = Number(player?.streak) || 0;
       maxStreak = Number(player?.bestStreak || player?.maxStreak || 0);
       scoreDisplay.textContent = `Score: ${userScore}`;
+      updateStreakBadge();
       await initializeStudentProgress(player);
       scoreDisplay.textContent = `Score: ${userScore}`;
       loadQuestion(currentIndex);
@@ -225,9 +269,16 @@ function stopCurrentMechanism() {
 
 function updateSoundToggle() {
   const enabled = isGameSoundEnabled();
-  soundToggle.textContent = enabled ? 'Sound: On' : 'Sound: Off';
+  soundToggle.innerHTML = enabled
+    ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"></path><path d="M15.5 8.5a5 5 0 0 1 0 7m3-10a9 9 0 0 1 0 13"></path></svg>'
+    : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"></path><path d="m16 9 5 6m0-6-5 6"></path></svg>';
   soundToggle.setAttribute('aria-pressed', String(enabled));
-  soundToggle.setAttribute('aria-label', enabled ? 'Turn sound off' : 'Turn sound on');
+  soundToggle.setAttribute('aria-label', enabled ? 'Mute game audio' : 'Unmute game audio');
+  soundToggle.title = enabled ? 'Mute game audio' : 'Unmute game audio';
+}
+
+function updateStreakBadge() {
+  if (streakDisplay) streakDisplay.textContent = `Streak: ${currentStreak}`;
 }
 
 function announceBadgeUpgrades(badges) {
@@ -386,7 +437,10 @@ function updateTimerDisplay() {
   questionTimerText.textContent = `${timeLeft}s`;
   const percentage = (timeLeft / currentTimeLimit) * 100;
   questionTimerBar.style.width = `${percentage}%`;
-  questionTimerBar.style.backgroundColor = percentage <= 25 ? '#ef4444' : percentage <= 50 ? '#f59e0b' : '#10b981';
+  const timerColor = percentage <= 25
+    ? '#ef4444'
+    : percentage <= 50 ? '#f59e0b' : 'var(--theme-primary)';
+  document.body.style.setProperty('--timer-progress-color', timerColor);
   questionTimerText.classList.toggle('timer-warning', percentage <= 25);
 }
 
@@ -425,6 +479,7 @@ function handleMechanismResult(isCorrect, extra = {}) {
 function applyWrongAnswerPenalty(extra = {}, recordAttempt = true) {
   if (resultLocked) return;
   currentStreak = 0;
+  updateStreakBadge();
   if (recordAttempt) recordProgressAttempt(false, extra, { countAttempt: true });
   timeLeft = Math.max(0, timeLeft - 5);
   updateTimerDisplay();
@@ -464,6 +519,7 @@ async function processResult(isCorrect, extra = {}) {
     } else {
       currentStreak = 0;
     }
+    updateStreakBadge();
 
     const correctCount = rules.perItem ? Math.max(0, Number(extra.correctCount) || 0) : 1;
     const basePoints = rules.basePoints * correctCount;
@@ -488,6 +544,7 @@ async function processResult(isCorrect, extra = {}) {
     else playGameSound('incorrect');
   } else {
     currentStreak = 0;
+    updateStreakBadge();
     const timedOut = Boolean(extra.timedOut);
     const resultTitle = extra.firstTryWrong
       ? 'Tough one — keep going!'
@@ -1161,6 +1218,7 @@ function burstConfetti() {
 
 function finishGame() {
   stopCurrentMechanism();
+  stopThemeMusic();
   updateMissionProgress(compiledQuestions.length);
   playGameSound('complete');
   markStudentProgressCompleted().then(async () => {
@@ -1260,6 +1318,7 @@ function renderGameSummary(rank, perfectRun) {
     retryButton.addEventListener('click', () => {
       const missedQuestions = [...sessionMistakes.values()].map((mistake) => mistake.questionObject);
       if (!missedQuestions.length) return;
+      startThemeMusic(activeGameTheme);
       isRetryRound = true;
       retryHadWrong = false;
       retryRoundId = createEventId();

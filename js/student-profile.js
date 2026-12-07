@@ -27,7 +27,6 @@ const classInput = document.getElementById('classInput');
 const semesterInput = document.getElementById('semesterInput');
 
 const profileForm = document.getElementById('profileForm');
-const logoutBtn = document.getElementById('logoutBtn');
 const badgeGallery = document.getElementById('badgeGallery');
 
 let selectedBase64Image = "";
@@ -233,13 +232,3 @@ profileForm.addEventListener('submit', async (e) => {
     alert("Could not update your profile: " + error.message);
   }
 });
-
-if (logoutBtn) {
-  logoutBtn.onclick = () => {
-    if (confirm("Are you sure you want to log out?")) {
-      localStorage.removeItem('loggedInUser');
-      localStorage.removeItem('userId');
-      window.location.href = 'login.html';
-    }
-  };
-}

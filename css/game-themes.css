@@ -1,0 +1,706 @@
+.student-arena {
+  --theme-background-image: url("../assets/themes/cyberpunk.jpg");
+  --theme-primary: #00f5d4;
+  --theme-secondary: #a855f7;
+  --theme-bg-card: rgba(11, 15, 29, .88);
+  --theme-border: rgba(0, 245, 212, .72);
+  --theme-glow: rgba(0, 245, 212, .22);
+  --theme-code-bg: rgba(4, 13, 24, .96);
+  --theme-radius: 4px;
+  color-scheme: dark;
+  background: transparent !important;
+  isolation: isolate;
+  position: relative;
+  color: #e2e8f0;
+}
+
+.student-arena::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(8, 12, 24, .68), rgba(8, 12, 24, .80)),
+    var(--theme-background-image);
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
+}
+
+.student-arena.theme-cyberpunk {
+  --theme-background-image: url("../assets/themes/cyberpunk.jpg");
+  --theme-primary: #00f5d4;
+  --theme-secondary: #a855f7;
+  --theme-bg-card: rgba(11, 15, 29, .88);
+  --theme-border: rgba(0, 245, 212, .72);
+  --theme-glow: rgba(0, 245, 212, .22);
+  --theme-code-bg: rgba(4, 13, 24, .96);
+  --theme-radius: 4px;
+}
+
+.student-arena.theme-dungeon {
+  --theme-background-image: url("../assets/themes/dungeon.jpg");
+  --theme-primary: #f59e0b;
+  --theme-secondary: #b45309;
+  --theme-bg-card: rgba(28, 25, 23, .94);
+  --theme-border: #d97706;
+  --theme-glow: rgba(245, 158, 11, .23);
+  --theme-code-bg: rgba(25, 18, 12, .98);
+  --theme-radius: 5px;
+}
+
+.student-arena.theme-space {
+  --theme-background-image: url("../assets/themes/space.jpg");
+  --theme-primary: #38bdf8;
+  --theme-secondary: #3b82f6;
+  --theme-bg-card: rgba(15, 23, 42, .90);
+  --theme-border: rgba(56, 189, 248, .78);
+  --theme-glow: rgba(59, 130, 246, .25);
+  --theme-code-bg: rgba(7, 17, 37, .98);
+  --theme-radius: 12px;
+}
+
+.student-arena.theme-forest {
+  --theme-background-image: url("../assets/themes/forest.jpg");
+  --theme-primary: #10b981;
+  --theme-secondary: #059669;
+  --theme-bg-card: rgba(6, 28, 20, .90);
+  --theme-border: rgba(16, 185, 129, .78);
+  --theme-glow: rgba(16, 185, 129, .22);
+  --theme-code-bg: rgba(4, 20, 15, .97);
+  --theme-radius: 18px;
+}
+
+.student-arena .game-card {
+  border: 1px solid var(--theme-border) !important;
+  border-radius: var(--theme-radius) !important;
+  background: var(--theme-bg-card) !important;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, .56), 0 0 32px var(--theme-glow), inset 0 1px rgba(255, 255, 255, .06) !important;
+  color: #e2e8f0 !important;
+  backdrop-filter: blur(18px);
+}
+
+.student-arena.theme-dungeon .game-card {
+  border: 3px solid var(--theme-border) !important;
+  box-shadow: 0 18px 60px rgba(0, 0, 0, .62), 0 0 36px var(--theme-glow), inset 0 0 25px rgba(245, 158, 11, .08) !important;
+}
+
+.student-arena.theme-space .game-card {
+  border: 3px double var(--theme-border) !important;
+  box-shadow: 0 0 34px var(--theme-glow), inset 0 0 35px rgba(59, 130, 246, .07) !important;
+}
+
+.student-arena .top-bar {
+  padding-bottom: 14px;
+  border-bottom: 1px solid color-mix(in srgb, var(--theme-primary) 38%, transparent);
+}
+
+.student-arena .badge,
+.student-arena .room-pin-badge,
+.student-arena .streak-badge,
+.student-arena .score-badge {
+  border: 1px solid color-mix(in srgb, var(--theme-primary) 58%, var(--theme-secondary));
+  background: color-mix(in srgb, var(--theme-primary) 12%, rgba(15, 23, 42, .92));
+  color: var(--theme-primary);
+  box-shadow: 0 0 16px var(--theme-glow);
+}
+
+.student-arena .badge {
+  padding: 5px 12px;
+  border-radius: var(--theme-radius);
+  font-size: 11px;
+  letter-spacing: .1em;
+}
+
+.student-arena .room-pin-badge,
+.student-arena .streak-badge {
+  display: inline-flex;
+  min-height: 30px;
+  align-items: center;
+  padding: 5px 10px;
+  border-radius: var(--theme-radius);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .05em;
+  white-space: nowrap;
+}
+
+.student-arena .streak-badge {
+  color: var(--theme-secondary);
+  border-color: color-mix(in srgb, var(--theme-secondary) 70%, transparent);
+}
+
+.student-arena .score-badge {
+  border-radius: var(--theme-radius);
+  color: var(--theme-primary);
+}
+
+.student-arena .mission-progress,
+.student-arena .question-timer {
+  border: 1px solid color-mix(in srgb, var(--theme-primary) 32%, transparent);
+  border-radius: var(--theme-radius);
+  background: color-mix(in srgb, var(--theme-primary) 5%, rgba(5, 10, 22, .82)) !important;
+  box-shadow: inset 0 0 20px color-mix(in srgb, var(--theme-primary) 4%, transparent);
+}
+
+.student-arena .mission-progress-heading,
+.student-arena .mission-progress-values,
+.student-arena .question-timer > div:first-child {
+  color: color-mix(in srgb, var(--theme-primary) 58%, #e2e8f0) !important;
+}
+
+.student-arena .mission-progress-values strong {
+  color: #fff !important;
+}
+
+.student-arena .mission-progress-track,
+.student-arena .question-timer-track {
+  border: 1px solid color-mix(in srgb, var(--theme-primary) 20%, #1e293b);
+  background: rgba(3, 7, 18, .86) !important;
+}
+
+.student-arena .mission-progress-fill,
+.student-arena .question-timer-fill {
+  background: linear-gradient(90deg, var(--theme-primary), var(--theme-secondary)) !important;
+  box-shadow: 0 0 12px var(--theme-glow);
+}
+
+.student-arena .question-timer-fill {
+  background: var(--timer-progress-color, var(--theme-primary)) !important;
+}
+
+.student-arena #questionTimerText {
+  color: var(--theme-primary) !important;
+}
+
+.student-arena .q-title {
+  color: #f8fafc !important;
+}
+
+.student-arena .q-code,
+.student-arena .code-editor-box,
+.student-arena .bug-editor-wrapper {
+  border-color: color-mix(in srgb, var(--theme-primary) 45%, transparent) !important;
+  border-radius: var(--theme-radius) !important;
+  background: var(--theme-code-bg) !important;
+  color: color-mix(in srgb, var(--theme-primary) 52%, #e2e8f0) !important;
+  box-shadow: inset 0 0 24px var(--theme-glow);
+}
+
+.student-arena .mcq-option-btn {
+  border-color: color-mix(in srgb, var(--theme-primary) 34%, #334155) !important;
+  border-radius: var(--theme-radius) !important;
+  background: color-mix(in srgb, var(--theme-primary) 6%, rgba(15, 23, 42, .94)) !important;
+  color: #f1f5f9 !important;
+}
+
+.student-arena .mcq-option-btn:hover:not(:disabled),
+.student-arena .mcq-option-btn:focus-visible {
+  border-color: var(--theme-primary) !important;
+  background: color-mix(in srgb, var(--theme-primary) 15%, rgba(15, 23, 42, .96)) !important;
+  box-shadow: 0 0 20px var(--theme-glow);
+}
+
+.student-arena .mcq-option-btn.is-correct {
+  border-color: #34d399 !important;
+  background: rgba(6, 78, 59, .82) !important;
+}
+
+.student-arena .mcq-option-btn.is-incorrect,
+.student-arena .bug-wrong-line-flash {
+  border-color: #f87171 !important;
+  background: rgba(127, 29, 29, .76) !important;
+}
+
+.student-arena .opt-label {
+  border: 1px solid color-mix(in srgb, var(--theme-primary) 60%, transparent);
+  background: color-mix(in srgb, var(--theme-primary) 26%, #0f172a) !important;
+  color: var(--theme-primary) !important;
+}
+
+.student-arena .drag-block,
+.student-arena .drag-item,
+.student-arena .dropped-item,
+.student-arena .drop-target,
+.student-arena #dropZone {
+  border-color: color-mix(in srgb, var(--theme-primary) 65%, var(--theme-secondary)) !important;
+  border-radius: var(--theme-radius) !important;
+  background: color-mix(in srgb, var(--theme-primary) 12%, var(--theme-code-bg)) !important;
+  color: color-mix(in srgb, var(--theme-primary) 45%, #f8fafc) !important;
+  box-shadow: 0 4px 14px var(--theme-glow);
+}
+
+.student-arena #mechanismContainer .btn-primary {
+  border: 1px solid color-mix(in srgb, var(--theme-primary) 65%, var(--theme-secondary)) !important;
+  border-radius: var(--theme-radius) !important;
+  background: linear-gradient(110deg, var(--theme-secondary), color-mix(in srgb, var(--theme-primary) 70%, var(--theme-secondary))) !important;
+  color: #fff !important;
+  box-shadow: 0 0 18px var(--theme-glow);
+}
+
+.student-arena .drag-block:hover,
+.student-arena .drag-item:hover,
+.student-arena .drop-target:hover,
+.student-arena #dropZone:hover {
+  border-color: var(--theme-primary) !important;
+  box-shadow: 0 0 20px var(--theme-glow);
+}
+
+.student-arena .drag-item[aria-pressed="true"] {
+  border-color: var(--theme-primary) !important;
+  background: color-mix(in srgb, var(--theme-primary) 20%, var(--theme-code-bg)) !important;
+}
+
+.student-arena .remove-drop {
+  color: #f87171 !important;
+}
+
+.student-arena .editor-line {
+  border: 1px solid transparent;
+  color: #e2e8f0 !important;
+}
+
+.student-arena .editor-line span:last-child {
+  color: #f8fafc !important;
+}
+
+.student-arena .editor-line:hover,
+.student-arena .editor-line[aria-pressed="true"] {
+  border-color: color-mix(in srgb, var(--theme-primary) 70%, transparent);
+  background: color-mix(in srgb, var(--theme-primary) 12%, var(--theme-code-bg)) !important;
+}
+
+.student-arena .code-line {
+  border-color: transparent !important;
+  background: transparent !important;
+  color: #e2e8f0 !important;
+}
+
+.student-arena .code-line:hover,
+.student-arena .code-line[aria-pressed="true"] {
+  border-color: color-mix(in srgb, var(--theme-primary) 65%, transparent) !important;
+  background: color-mix(in srgb, var(--theme-primary) 12%, var(--theme-code-bg)) !important;
+}
+
+.student-arena .code-line span:first-child {
+  color: color-mix(in srgb, var(--theme-primary) 60%, #64748b) !important;
+}
+
+.student-arena .code-line span:last-child {
+  color: #f8fafc !important;
+}
+
+.student-arena #fixInput {
+  border-color: color-mix(in srgb, var(--theme-primary) 48%, #334155) !important;
+  background: var(--theme-code-bg) !important;
+  color: #f8fafc !important;
+}
+
+.student-arena .code-editor-box.bug-wrong-line-flash {
+  border-color: #f87171 !important;
+  background: color-mix(in srgb, #7f1d1d 34%, var(--theme-code-bg)) !important;
+}
+
+.student-arena .line-num {
+  color: color-mix(in srgb, var(--theme-primary) 60%, #64748b) !important;
+}
+
+.student-arena .bug-hint,
+.student-arena .parsons-hint {
+  color: var(--theme-primary) !important;
+}
+
+.student-arena .action-btn-bug,
+.student-arena .action-btn-parsons,
+.student-arena .action-btn-fitb {
+  border: 1px solid color-mix(in srgb, var(--theme-primary) 65%, transparent);
+  border-radius: var(--theme-radius);
+  background: color-mix(in srgb, var(--theme-primary) 24%, #0f172a) !important;
+  color: #f8fafc !important;
+}
+
+.student-arena .fitb-terminal-wrapper {
+  border: 1px solid var(--theme-border) !important;
+  border-radius: var(--theme-radius) !important;
+  background: var(--theme-code-bg) !important;
+  box-shadow: 0 0 22px var(--theme-glow);
+}
+
+.student-arena .terminal-header {
+  border-bottom: 1px solid color-mix(in srgb, var(--theme-primary) 28%, transparent);
+  background: color-mix(in srgb, var(--theme-primary) 8%, #111827) !important;
+}
+
+.student-arena .term-title,
+.student-arena .term-prompt {
+  color: var(--theme-primary) !important;
+}
+
+.student-arena .term-input {
+  border-bottom-color: var(--theme-primary) !important;
+  color: #f8fafc !important;
+}
+
+.student-arena .catch-arena {
+  border-color: var(--theme-border) !important;
+  border-radius: var(--theme-radius) !important;
+  background:
+    radial-gradient(ellipse at 50% 0, var(--theme-glow), transparent 68%),
+    var(--theme-code-bg) !important;
+  box-shadow: inset 0 0 30px var(--theme-glow);
+}
+
+.student-arena .catch-item {
+  position: absolute;
+  z-index: 2;
+  display: grid;
+  width: 104px;
+  height: 62px;
+  place-items: center;
+  padding: 0;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  pointer-events: none;
+}
+
+.student-arena .catch-sprite {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  filter: drop-shadow(0 0 10px var(--theme-glow));
+}
+
+.student-arena .catch-sprite svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.student-arena .catch-answer {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  width: 70%;
+  min-height: 22px;
+  place-items: center;
+  color: #fff;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  font-weight: 900;
+  line-height: 1.15;
+  text-align: center;
+  text-shadow: 0 1px 3px #020617, 0 0 8px var(--theme-glow);
+  overflow-wrap: anywhere;
+}
+
+.student-arena .catch-item--dungeon .catch-answer {
+  color: #451a03;
+  text-shadow: none;
+}
+
+.student-arena .catch-item--forest .catch-answer {
+  width: 64%;
+  color: #f0fdf4;
+  text-shadow: 0 1px 3px #052e16;
+}
+
+.student-arena .catch-item.is-collected {
+  animation: catch-collect-burst .3s ease-out both;
+}
+
+.student-arena .catch-item.is-wrong-catch .catch-sprite {
+  filter: drop-shadow(0 0 12px rgba(248, 113, 113, .9));
+}
+
+.student-arena .catch-item--space .catch-sprite {
+  animation: catch-meteor-drift .6s ease-in-out infinite alternate;
+}
+
+.student-arena .catch-item--cyberpunk .catch-sprite {
+  animation: catch-drone-hover .42s ease-in-out infinite alternate;
+}
+
+.student-arena .catch-item--dungeon .catch-sprite {
+  animation: catch-scroll-sway .8s ease-in-out infinite alternate;
+}
+
+.student-arena .catch-item--forest .catch-sprite {
+  animation: catch-leaf-sway .9s ease-in-out infinite alternate;
+}
+
+.student-arena .catch-basket {
+  position: absolute;
+  z-index: 3;
+  bottom: 8px;
+  display: grid;
+  width: 112px;
+  height: 58px;
+  place-items: center;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  pointer-events: none;
+}
+
+.student-arena .catch-basket > svg {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 0 10px var(--theme-glow));
+}
+
+.student-arena .catch-beam {
+  position: absolute;
+  z-index: 0;
+  top: -34px;
+  left: 25%;
+  width: 50%;
+  height: 38px;
+  background: linear-gradient(0deg, color-mix(in srgb, var(--theme-primary) 48%, transparent), transparent);
+  clip-path: polygon(36% 0, 64% 0, 100% 100%, 0 100%);
+  opacity: 0;
+  transform-origin: bottom;
+}
+
+.student-arena .catch-basket--space .catch-beam {
+  opacity: .58;
+  animation: catch-beam-pulse .9s ease-in-out infinite alternate;
+}
+
+.student-arena .catch-basket.is-catching {
+  animation: catch-basket-catch .3s ease-out;
+}
+
+.student-arena .catch-basket.is-catching::after {
+  position: absolute;
+  inset: -8px;
+  border: 2px solid var(--theme-primary);
+  border-radius: 50%;
+  content: "";
+  animation: catch-burst-ring .3s ease-out both;
+  pointer-events: none;
+}
+
+.student-arena #catchScore,
+.student-arena #catchLives,
+.student-arena #catchMessage {
+  color: color-mix(in srgb, var(--theme-primary) 45%, #e2e8f0) !important;
+}
+
+.student-arena .live-ranking {
+  background: rgba(2, 6, 23, .82);
+}
+
+.student-arena .live-ranking-card,
+.student-arena .live-rank-row,
+.student-arena .live-podium-card,
+.student-arena .mistake-review-card {
+  border-color: color-mix(in srgb, var(--theme-primary) 42%, #334155) !important;
+  border-radius: var(--theme-radius) !important;
+  background: color-mix(in srgb, var(--theme-primary) 6%, rgba(11, 15, 29, .96)) !important;
+  box-shadow: 0 0 24px color-mix(in srgb, var(--theme-glow) 58%, transparent);
+}
+
+.student-arena .live-ranking-title,
+.student-arena .live-rank-name,
+.student-arena .live-podium-name {
+  color: #f8fafc !important;
+}
+
+.student-arena .live-rank-row.is-me {
+  border-color: var(--theme-primary) !important;
+  background: color-mix(in srgb, var(--theme-primary) 15%, rgba(15, 23, 42, .92)) !important;
+}
+
+.student-arena .live-rank-score,
+.student-arena .game-summary-score {
+  color: var(--theme-primary) !important;
+}
+
+.student-arena .live-podium {
+  border-top-color: color-mix(in srgb, var(--theme-primary) 38%, #334155);
+}
+
+.student-arena .live-podium h2,
+.student-arena .game-summary h1 {
+  color: var(--theme-primary) !important;
+}
+
+.student-arena .live-podium-card.place-1 {
+  border-color: #fbbf24 !important;
+}
+
+.student-arena .live-podium-card.place-2 {
+  border-color: #cbd5e1 !important;
+}
+
+.student-arena .live-podium-card.place-3 {
+  border-color: #b7794b !important;
+}
+
+.student-arena .leaderboard-popup-footer,
+.student-arena .mistake-review-card,
+.student-arena .game-summary {
+  border-color: color-mix(in srgb, var(--theme-primary) 34%, #334155);
+}
+
+.student-arena .leaderboard-continue,
+.student-arena .retry-missed-button,
+.student-arena .game-summary .btn-primary,
+.student-arena .game-summary .btn-outline {
+  border-color: color-mix(in srgb, var(--theme-primary) 65%, var(--theme-secondary)) !important;
+  border-radius: var(--theme-radius) !important;
+  background: linear-gradient(110deg, var(--theme-secondary), color-mix(in srgb, var(--theme-primary) 70%, var(--theme-secondary))) !important;
+  color: #fff !important;
+  box-shadow: 0 0 18px var(--theme-glow);
+}
+
+.student-arena .game-summary .btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 16px;
+  text-decoration: none;
+}
+
+.student-arena .mistake-review-answers p {
+  background: color-mix(in srgb, var(--theme-primary) 7%, #1e293b) !important;
+  color: #cbd5e1 !important;
+}
+
+.student-arena .badge-toast {
+  border-color: var(--theme-primary);
+  border-radius: var(--theme-radius);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--theme-secondary) 38%, #0f172a), #0b1222);
+  color: #f8fafc;
+  box-shadow: 0 0 28px var(--theme-glow), 0 16px 38px rgba(0, 0, 0, .45);
+}
+
+.student-arena .floating-score {
+  color: var(--theme-primary);
+  text-shadow: 0 0 15px var(--theme-glow);
+}
+
+.student-arena .feedback-correct {
+  border-color: color-mix(in srgb, var(--theme-primary) 60%, #34d399);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--theme-primary) 20%, #064e3b), #0f2929);
+}
+
+.student-arena .feedback-wrong {
+  border-color: rgba(248, 113, 113, .65);
+}
+
+.student-arena .mazeprog-toolbar {
+  border-bottom: 1px solid color-mix(in srgb, var(--theme-primary) 38%, transparent) !important;
+  background: color-mix(in srgb, var(--theme-bg-card) 92%, transparent) !important;
+  box-shadow: 0 8px 26px rgba(2, 6, 23, .3), 0 1px 18px var(--theme-glow) !important;
+}
+
+.student-arena .mazeprog-toolbar__button,
+.student-arena .mazeprog-toolbar__button:hover {
+  border-color: color-mix(in srgb, var(--theme-primary) 45%, #475569) !important;
+  background: color-mix(in srgb, var(--theme-primary) 8%, #1e293b) !important;
+  color: #e2e8f0 !important;
+}
+
+.student-arena .mazeprog-toolbar__button:focus-visible {
+  outline-color: var(--theme-primary);
+}
+
+.student-arena .mazeprog-toolbar__actions .sound-toggle {
+  display: grid;
+  width: 40px;
+  min-width: 40px;
+  height: 40px;
+  place-items: center;
+  padding: 9px;
+  border-color: color-mix(in srgb, var(--theme-primary) 45%, #475569);
+  border-radius: var(--theme-radius);
+  background: color-mix(in srgb, var(--theme-primary) 8%, #1e293b);
+  color: #e2e8f0;
+}
+
+.student-arena .sound-toggle svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.student-arena .catch-hearts {
+  color: var(--theme-primary);
+  font-size: 19px;
+  letter-spacing: .12em;
+  text-shadow: 0 0 12px var(--theme-glow);
+}
+
+@keyframes catch-collect-burst {
+  0% { opacity: 1; transform: scale(1); }
+  45% { opacity: 1; filter: brightness(1.8); transform: scale(1.28); }
+  100% { opacity: 0; transform: scale(.6) translateY(8px); }
+}
+
+@keyframes catch-burst-ring {
+  from { opacity: .9; transform: scale(.5); }
+  to { opacity: 0; transform: scale(1.35); }
+}
+
+@keyframes catch-basket-catch {
+  35% { transform: translateY(-7px) scale(1.08); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+@keyframes catch-beam-pulse {
+  to { opacity: .28; transform: scaleX(.78); }
+}
+
+@keyframes catch-meteor-drift {
+  to { transform: translate(3px, -2px) rotate(4deg); }
+}
+
+@keyframes catch-drone-hover {
+  to { transform: translateY(-3px); }
+}
+
+@keyframes catch-scroll-sway {
+  to { transform: rotate(4deg); }
+}
+
+@keyframes catch-leaf-sway {
+  to { transform: rotate(8deg) translateX(2px); }
+}
+
+@media (max-width: 600px) {
+  .student-arena .top-bar {
+    gap: 9px;
+  }
+
+  .student-arena .room-pin-badge,
+  .student-arena .streak-badge {
+    font-size: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .student-arena *,
+  .student-arena *::before,
+  .student-arena *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}

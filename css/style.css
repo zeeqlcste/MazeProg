@@ -316,13 +316,16 @@ html { min-height: 100%; background: var(--page); }
 body {
   color: var(--text);
   background-color: var(--page);
+  font-family: 'Outfit', 'Segoe UI', sans-serif;
+  line-height: 1.55;
+}
+
+body:not(.student-arena) {
   background-image:
     linear-gradient(rgba(168, 85, 247, 0.025) 1px, transparent 1px),
     linear-gradient(90deg, rgba(168, 85, 247, 0.025) 1px, transparent 1px),
     linear-gradient(180deg, #12101e 0%, var(--page) 48%);
   background-size: 44px 44px, 44px 44px, auto;
-  font-family: 'Outfit', 'Segoe UI', sans-serif;
-  line-height: 1.55;
 }
 
 h1, h2, h3, h4, .logo {
@@ -566,7 +569,6 @@ body.student-arena #questionTimerBar { background-color: var(--sky) !important; 
 
 body.student-arena .drag-block { background: var(--purple-deep) !important; }
 body.student-arena .drop-target { color: var(--sky) !important; border-color: var(--brass) !important; }
-body.student-arena #basket { background: var(--sky) !important; box-shadow: 0 0 10px rgba(192, 132, 252, 0.45) !important; }
 
 body .profile-card, body .profile-panel {
   color: var(--text);

@@ -91,7 +91,21 @@ navigationItems.forEach((item) => {
 
 const footer = document.createElement('div');
 footer.className = 'lecturer-sidebar__footer';
-footer.textContent = 'Your teaching tools, all in one place.';
+const footerCopy = document.createElement('span');
+footerCopy.className = 'lecturer-sidebar__footer-copy';
+footerCopy.textContent = 'Your teaching tools, all in one place.';
+footer.appendChild(footerCopy);
+
+if (localStorage.getItem('loggedInUser') || localStorage.getItem('userId')) {
+  const logoutButton = document.createElement('button');
+  logoutButton.className = 'lecturer-sidebar__logout';
+  logoutButton.type = 'button';
+  logoutButton.title = 'Log out';
+  logoutButton.setAttribute('aria-label', 'Log out');
+  logoutButton.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5m5 5H3"></path><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"></path></svg>';
+  logoutButton.addEventListener('click', () => window.mazeprogLogout());
+  footer.appendChild(logoutButton);
+}
 
 sidebar.append(sidebarTop, sectionLabel, nav, footer);
 

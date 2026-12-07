@@ -8,38 +8,29 @@ const displayName = document.getElementById('displayName');
 const displayTheme = document.getElementById('displayTheme');
 const leaveRoomBtn = document.getElementById('leaveRoomBtn');
 
-// Audio Elements
-const bgMusic = document.getElementById('bgMusic');
-const toggleMusicBtn = document.getElementById('toggleMusicBtn');
+const spotifyToggle = document.getElementById('spotifyToggle');
+const spotifyPanel = document.getElementById('spotifyPanel');
+const spotifyClose = document.getElementById('spotifyClose');
 
-// Set Volume Latar Lebih Perlahankan (30%)
-if (bgMusic) bgMusic.volume = 0.3;
-
-// 0. PENGURUSAN AUDIO BACKGROUND MUSIC
-function startAudio() {
-  if (bgMusic && bgMusic.paused) {
-    bgMusic.play().catch(err => {
-      console.log("Autoplay dihalang oleh browser, memerlukan klik user:", err);
-    });
+function setSpotifyPanelOpen(open) {
+  if (!spotifyToggle || !spotifyPanel) {
+    throw new Error('Spotify playlist controls are missing from the waiting room.');
   }
+  spotifyPanel.hidden = !open;
+  spotifyToggle.setAttribute('aria-expanded', String(open));
+  if (open) spotifyClose?.focus();
+  else spotifyToggle.focus();
 }
 
-// Cuba mainkan audio apabila pengguna klik di mana-mana skrin
-document.addEventListener('click', startAudio, { once: true });
-
-// Butang Mute / Unmute
-if (toggleMusicBtn && bgMusic) {
-  toggleMusicBtn.addEventListener('click', (e) => {
-    e.stopPropagation();
-    if (bgMusic.paused) {
-      bgMusic.play();
-      toggleMusicBtn.innerHTML = "🔊 <span>Music On</span>";
-    } else {
-      bgMusic.pause();
-      toggleMusicBtn.innerHTML = "🔇 <span>Music Off</span>";
-    }
-  });
-}
+spotifyToggle?.addEventListener('click', () => {
+  setSpotifyPanelOpen(spotifyPanel?.hidden ?? true);
+});
+spotifyClose?.addEventListener('click', () => setSpotifyPanelOpen(false));
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && spotifyPanel && !spotifyPanel.hidden) {
+    setSpotifyPanelOpen(false);
+  }
+});
 
 // 1. DAPATKAN PIN DARI URL PARAMETER
 const urlParams = new URLSearchParams(window.location.search);
@@ -72,7 +63,6 @@ const sessionRef = ref(database, `GAME_SESSIONS/${currentPin}`);
 onValue(sessionRef, (snapshot) => {
   if (!snapshot.exists()) {
     alert("Sesi game ini telah dipadam atau tidak wujud!");
-    if (bgMusic) bgMusic.pause();
     window.location.href = 'student-dashboard.html';
     return;
   }
@@ -84,21 +74,18 @@ onValue(sessionRef, (snapshot) => {
 
   // A. REDIRECT AUTOMATIK JIKA LECTURER MULA GAME
   if (sessionData.status === 'IN_GAME' || sessionData.status === 'IN_PROGRESS') {
-    if (bgMusic) bgMusic.pause();
     window.location.href = `student-game.html?pin=${currentPin}`;
     return;
   }
 
   // B. REDIRECT JIKA MOD WHITEBOARD AKTIF
   if (sessionData.status === 'WHITEBOARD_ACTIVE') {
-    if (bgMusic) bgMusic.pause();
     window.location.href = `student-whiteboard.html?pin=${currentPin}`;
     return;
   }
 
   // C. JIKA SESI TAMAT
   if (sessionData.status === "ENDED") {
-    if (bgMusic) bgMusic.pause();
     alert("Sesi ini telah tamat.");
     window.location.href = 'student-dashboard.html';
     return;
@@ -117,7 +104,6 @@ if (leaveRoomBtn) {
           const playerRef = ref(database, `GAME_SESSIONS/${currentPin}/players/${userId}`);
           await remove(playerRef);
         }
-        if (bgMusic) bgMusic.pause();
         window.location.href = 'student-dashboard.html';
       } catch (error) {
         console.error("Ralat semasa keluar dari room:", error);
@@ -125,41 +111,4 @@ if (leaveRoomBtn) {
       }
     }
   });
-}
-
-// 5. LOGIK DRAGGABLE FOR SPOTIFY WIDGET
-const widget = document.getElementById("spotifyWidget");
-const header = document.getElementById("spotifyWidgetHeader");
-
-if (widget && header) {
-  let pos1 = 0, pos2 = 0, pos3 = 0, pos4 = 0;
-
-  header.onmousedown = dragMouseDown;
-
-  function dragMouseDown(e) {
-    e = e || window.event;
-    e.preventDefault();
-    pos3 = e.clientX;
-    pos4 = e.clientY;
-    document.onmouseup = closeDragElement;
-    document.onmousemove = elementDrag;
-  }
-
-  function elementDrag(e) {
-    e = e || window.event;
-    e.preventDefault();
-    pos1 = pos3 - e.clientX;
-    pos2 = pos4 - e.clientY;
-    pos3 = e.clientX;
-    pos4 = e.clientY;
-    
-    widget.style.top = (widget.offsetTop - pos2) + "px";
-    widget.style.left = (widget.offsetLeft - pos1) + "px";
-    widget.style.right = "auto";
-  }
-
-  function closeDragElement() {
-    document.onmouseup = null;
-    document.onmousemove = null;
-  }
 }
