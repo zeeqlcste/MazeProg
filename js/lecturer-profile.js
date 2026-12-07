@@ -17,6 +17,7 @@ const departmentInput = document.getElementById('lecturerDepartment');
 const imageInput = document.getElementById('profileImageInput');
 const imagePreview = document.getElementById('profileImagePreview');
 const profileInitials = document.getElementById('profileInitials');
+const avatarDropZone = document.getElementById('avatarDropZone');
 const statusText = document.getElementById('profileStatus');
 let selectedProfileImage = '';
 
@@ -46,6 +47,10 @@ async function loadProfile() {
 imageInput.addEventListener('change', (event) => {
   const imageFile = event.target.files?.[0];
   if (!imageFile) return;
+  processImageFile(imageFile);
+});
+
+function processImageFile(imageFile) {
   if (!imageFile.type.startsWith('image/')) {
     statusText.textContent = 'Please select an image file.';
     imageInput.value = '';
@@ -57,14 +62,46 @@ imageInput.addEventListener('change', (event) => {
     selectedProfileImage = String(reader.result || '');
     showProfileImage(selectedProfileImage);
   };
+  reader.onerror = () => {
+    statusText.textContent = 'Could not read the selected image.';
+  };
   reader.readAsDataURL(imageFile);
-});
+}
+
+if (avatarDropZone) {
+  avatarDropZone.addEventListener('dragover', (event) => {
+    event.preventDefault();
+    avatarDropZone.classList.add('dragover');
+  });
+
+  avatarDropZone.addEventListener('dragleave', () => {
+    avatarDropZone.classList.remove('dragover');
+  });
+
+  avatarDropZone.addEventListener('drop', (event) => {
+    event.preventDefault();
+    avatarDropZone.classList.remove('dragover');
+    const imageFile = event.dataTransfer.files[0];
+    if (imageFile) processImageFile(imageFile);
+  });
+}
 
 function showProfileImage(source) {
+  imagePreview.onload = () => {
+    imagePreview.hidden = false;
+    profileInitials.hidden = true;
+  };
+  imagePreview.onerror = () => {
+    imagePreview.hidden = true;
+    profileInitials.hidden = false;
+    statusText.textContent = 'Could not display this profile photo.';
+  };
   imagePreview.src = source;
-  imagePreview.hidden = false;
-  profileInitials.hidden = true;
 }
+
+nameInput.addEventListener('input', () => {
+  profileInitials.textContent = (nameInput.value.trim()[0] || 'L').toUpperCase();
+});
 
 profileForm.addEventListener('submit', async (event) => {
   event.preventDefault();

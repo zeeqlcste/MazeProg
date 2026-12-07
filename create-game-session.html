@@ -8,31 +8,310 @@
   <link rel="stylesheet" href="css/lecturer-sidebar.css">
   <script defer src="js/site-toolbar.js"></script>
   <style>
-    /* Radio Option Cards Styling */
-    .session-type-group {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
+    body.create-session-page {
+      --bg-card: var(--surface-raised, #1e1d2c);
+      --bg-subcard: var(--surface, #161522);
+      --text-primary: var(--text, #f3e8ff);
+      --text-secondary: var(--muted, #c4b5fd);
+      --border-subtle: var(--line, #3a3650);
+      --preview-success: #86efac;
+      --preview-error: #fca5a5;
+    }
+
+    html[data-maze-theme="light"] body.create-session-page {
+      --bg-card: #ffffff;
+      --bg-subcard: #f8fafc;
+      --text-primary: #1e293b;
+      --text-secondary: #475569;
+      --border-subtle: #cbd5e1;
+      --preview-success: #15803d;
+      --preview-error: #b91c1c;
+    }
+
+    body.lecturer-page.create-session-page .session-form-panel {
+      background: var(--bg-card) !important;
+      border-color: var(--border-subtle) !important;
+    }
+
+    .session-form-panel > h2,
+    .active-sessions-panel > h2 {
+      color: var(--sky);
       margin-bottom: 15px;
     }
-    .type-card {
-      background: #0f172a;
-      border: 1px solid #334155;
-      border-radius: 6px;
+
+    .session-form-panel label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+
+    .session-input {
+      width: 100%;
+      padding: 8px;
+      color: var(--text-primary);
+      background: var(--bg-subcard);
+      border: 1px solid var(--border-subtle);
+      border-radius: 4px;
+    }
+
+    .question-sets-scroll {
+      max-height: 180px;
+      overflow-y: auto;
       padding: 10px;
+      background: var(--bg-subcard);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+    }
+
+    .question-set-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+      padding: 10px;
+      color: var(--text-primary);
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+    }
+
+    .question-set-row:last-child { margin-bottom: 0; }
+    .question-set-label { display: flex; flex: 1; align-items: center; gap: 10px; cursor: pointer; font-size: 13px; }
+    .question-set-label input { width: 18px; height: 18px; accent-color: var(--sky); cursor: pointer; }
+    .question-set-title { display: block; color: var(--text-primary); }
+    .question-set-meta { color: var(--text-secondary); font-size: 12px; }
+    .view-set-btn { padding: 5px 9px; color: #fff; background: #0284c7; border: 0; border-radius: 4px; font-size: 11px; cursor: pointer; white-space: nowrap; }
+    .view-set-btn:hover { background: #0369a1; }
+
+    .pin-preview {
+      margin-bottom: 15px;
+      padding: 12px;
       text-align: center;
+      background: var(--bg-subcard);
+      border: 1px dashed var(--sky);
+      border-radius: 6px;
+    }
+
+    .pin-preview-label { color: var(--text-secondary); font-size: 11px; text-transform: uppercase; }
+    #pinDisplay { color: #10b981; font-size: 30px; font-weight: bold; letter-spacing: 4px; }
+    #reGenPinBtn { color: var(--sky); background: none; border: 0; cursor: pointer; font-size: 11px; }
+
+    .theme-card-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .theme-card {
+      position: relative;
+      display: grid;
+      gap: 7px;
+      padding: 7px;
+      color: var(--text-primary);
+      background: var(--bg-subcard);
+      border: 2px solid var(--border-subtle);
+      border-radius: 9px;
       cursor: pointer;
-      transition: all 0.2s ease;
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
     }
-    .type-card:hover {
-      border-color: #38bdf8;
+
+    .theme-card:hover { transform: translateY(-2px); border-color: var(--sky); }
+    .theme-card.selected {
+      border-color: var(--sky);
+      box-shadow: 0 0 0 1px var(--sky), 0 0 18px rgba(56, 189, 248, .35);
     }
-    .type-card input[type="radio"] {
-      display: none;
+
+    .theme-card input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
     }
-    .type-card.active {
-      border-color: #38bdf8;
-      background: #1e3a8a;
+
+    .theme-card input:focus-visible + .theme-card-preview {
+      outline: 2px solid var(--sky);
+      outline-offset: 2px;
+    }
+
+    .theme-card-preview {
+      display: block;
+      height: 72px;
+      background-position: center;
+      background-size: cover;
+      border-radius: 5px;
+      box-shadow: inset 0 0 0 1000px rgba(8, 12, 24, 0.24);
+    }
+
+    .theme-card-name { font-size: 13px; font-weight: 700; }
+
+    .active-sessions-panel { min-width: 0; }
+    .active-session-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+      padding: 14px;
+      color: var(--text-primary);
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .active-session-card:hover { border-color: var(--sky); transform: translateY(-1px); }
+    .active-session-card:focus-visible { outline: 2px solid var(--sky); outline-offset: 3px; }
+    .active-session-info { flex: 1; min-width: 0; }
+    .active-session-heading { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
+    .session-pin-badge { padding: 3px 10px; color: #10b981; background: var(--bg-subcard); border: 1px solid var(--border-subtle); border-radius: 6px; font-size: 18px; font-weight: 700; letter-spacing: 1px; }
+    .active-session-title { color: var(--text-primary); }
+    .active-session-meta { color: var(--text-secondary); font-size: 12px; }
+    .session-theme-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 8px;
+      border: 1px solid currentColor;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .04em;
+      white-space: nowrap;
+    }
+    .session-theme-badge svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; }
+    .session-theme-badge--cyberpunk { color: #c026d3; background: rgba(192, 38, 211, .13); }
+    .session-theme-badge--dungeon { color: #d97706; background: rgba(217, 119, 6, .14); }
+    .session-theme-badge--space { color: #0284c7; background: rgba(2, 132, 199, .14); }
+    .session-theme-badge--forest { color: #059669; background: rgba(5, 150, 105, .14); }
+    .active-session-actions { display: flex; flex: 0 0 auto; gap: 7px; }
+    .session-action-btn {
+      display: grid;
+      width: 36px;
+      height: 36px;
+      place-items: center;
+      padding: 0;
+      color: var(--text-secondary);
+      background: var(--bg-subcard);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: color .18s ease, background .18s ease, border-color .18s ease, transform .18s ease;
+    }
+    .session-action-btn svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; }
+    .session-action-btn:hover { transform: translateY(-1px); }
+    .session-action-btn--edit:hover { color: #4f46e5; background: rgba(99, 102, 241, .13); border-color: #818cf8; }
+    .session-action-btn--delete:hover { color: #e11d48; background: rgba(244, 63, 94, .12); border-color: #fb7185; }
+    .session-action-btn:focus-visible { outline: 2px solid var(--sky); outline-offset: 2px; }
+
+    .set-preview-content {
+      width: 92%;
+      max-width: 820px;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 20px;
+      color: var(--text-primary);
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+    }
+
+    .set-preview-content h2 { color: var(--sky); margin-bottom: 5px; }
+    .set-preview-meta { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 15px; color: var(--text-secondary); font-size: 12px; }
+    .set-preview-meta strong { color: var(--text-primary); }
+    .set-preview-divider { margin-bottom: 12px; border: 0; border-top: 1px solid var(--border-subtle); }
+
+    body.lecturer-page.create-session-page #qSetContainer {
+      background: var(--bg-subcard) !important;
+      border-color: var(--border-subtle) !important;
+    }
+
+    body.lecturer-page.create-session-page #qSetContainer > .question-set-row,
+    body.lecturer-page.create-session-page #activeSessionsList > .active-session-card {
+      color: var(--text-primary) !important;
+      background: var(--bg-card) !important;
+      border-color: var(--border-subtle) !important;
+    }
+
+    body.lecturer-page.create-session-page #activeSessionsList > .active-session-card:hover {
+      border-color: var(--sky) !important;
+    }
+
+    body.lecturer-page.create-session-page #activeSessionsList .session-action-btn {
+      width: 36px !important;
+      height: 36px !important;
+      padding: 0 !important;
+      color: var(--text-secondary) !important;
+      background: var(--bg-subcard) !important;
+      border: 1px solid var(--border-subtle) !important;
+      border-radius: 8px !important;
+    }
+
+    body.lecturer-page.create-session-page #activeSessionsList .session-action-btn--edit:hover {
+      color: #4f46e5 !important;
+      background: rgba(99, 102, 241, .13) !important;
+      border-color: #818cf8 !important;
+    }
+
+    body.lecturer-page.create-session-page #activeSessionsList .session-action-btn--delete:hover {
+      color: #e11d48 !important;
+      background: rgba(244, 63, 94, .12) !important;
+      border-color: #fb7185 !important;
+    }
+
+    body.lecturer-page.create-session-page .pin-preview {
+      background: var(--bg-subcard) !important;
+      border-color: var(--sky) !important;
+    }
+
+    body.lecturer-page.create-session-page .modal-content.set-preview-content {
+      color: var(--text-primary) !important;
+      background: var(--bg-card) !important;
+      border-color: var(--border-subtle) !important;
+    }
+
+    body.lecturer-page.create-session-page .modal-content.set-preview-content h2 {
+      color: var(--text-primary) !important;
+    }
+
+    .preview-question-card {
+      margin-bottom: 8px;
+      padding: 10px;
+      color: var(--text-primary);
+      background: var(--bg-subcard);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      font-size: 13px;
+    }
+
+    .preview-question-card:last-child { margin-bottom: 0; }
+    .preview-question-prompt { margin: 8px 0; font-weight: 600; }
+    .preview-options, .preview-targets { display: grid; gap: 4px; margin-top: 6px; padding-left: 18px; }
+    .preview-option { color: var(--text-primary); }
+    .preview-option.is-correct { color: var(--preview-success); font-weight: 700; }
+    .preview-correct { color: var(--preview-success); font-weight: 700; }
+    .preview-token { display: inline-block; margin: 4px 4px 0 0; padding: 3px 7px; color: var(--preview-success); background: rgba(34, 197, 94, .12); border: 1px solid rgba(34, 197, 94, .35); border-radius: 4px; font-family: monospace; }
+
+    .preview-code {
+      overflow-x: auto;
+      margin: 8px 0;
+      padding: 10px;
+      color: var(--text-primary);
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 5px;
+      font: 12px/1.6 Consolas, monospace;
+      white-space: pre;
+    }
+
+    .preview-code-line { display: block; min-height: 1.6em; }
+    .preview-code-line.is-buggy { color: var(--preview-error); background: rgba(239, 68, 68, .14); }
+    .preview-line-number { display: inline-block; width: 30px; margin-right: 10px; color: var(--text-secondary); text-align: right; user-select: none; }
+    .preview-correct-fix { color: var(--preview-success); font-family: monospace; }
+
+    @media (max-width: 700px) {
+      body.lecturer-page .create-session-layout { grid-template-columns: minmax(0, 1fr) !important; }
     }
   </style>
 </head>
@@ -47,62 +326,60 @@
     <div class="create-session-layout" style="display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 20px;">
 
       <!-- Session Form -->
-      <div class="surface-panel session-form-panel" style="background: #1e293b; padding: 20px; border-radius: 8px; border: 1px solid #334155;">
+      <div class="surface-panel session-form-panel" style="padding: 20px; border-radius: 8px;">
         <h2 style="color: #38bdf8; margin-bottom: 15px;">New Session Setup</h2>
 
         <form id="createSessionForm">
-          
-          <!-- PILIHAN MOD: GAME ATAU WHITEBOARD -->
-          <div class="form-group" style="margin-bottom: 15px;">
-            <label style="display: block; margin-bottom: 5px; font-weight: bold; color: #38bdf8;">Select Session Type:</label>
-            <div class="session-type-group">
-              <label class="type-card active" id="gameModeCard">
-                <input type="radio" name="sessionType" value="game" checked>
-                <div style="font-size: 20px;">🎮</div>
-                <div style="font-size: 13px; font-weight: bold; margin-top: 2px;">Game Mode</div>
-              </label>
-
-              <label class="type-card" id="whiteboardModeCard">
-                <input type="radio" name="sessionType" value="whiteboard">
-                <div style="font-size: 20px;">🎨</div>
-                <div style="font-size: 13px; font-weight: bold; margin-top: 2px;">Whiteboard Mode</div>
-              </label>
-            </div>
-          </div>
 
           <div class="form-group" style="margin-bottom: 15px;">
-            <label style="display: block; margin-bottom: 5px;">Session Name / Class</label>
-            <input type="text" id="sessionTitle" required placeholder="E.g., CS110 Class - Final Sprint" style="width: 100%; padding: 8px; background: #0f172a; color: #fff; border: 1px solid #334155; border-radius: 4px;">
+            <label for="sessionTitle">Session Name / Class</label>
+            <input class="session-input" type="text" id="sessionTitle" required placeholder="E.g., CS110 Class - Final Sprint">
           </div>
 
-          <!-- Tick Box Section for Question Sets (Sembunyi jika Whiteboard) -->
-          <div class="form-group game-only-field" id="qSetGroup" style="margin-bottom: 15px;">
-            <label style="display: block; margin-bottom: 5px; font-weight: bold; color: #38bdf8;">Select Question Sets (Tick to include):</label>
-            <div id="qSetContainer" style="max-height: 180px; overflow-y: auto; background: #0b1329; padding: 10px; border-radius: 6px; border: 1px solid #334155;">
+          <div class="form-group" id="qSetGroup" style="margin-bottom: 15px;">
+            <label>Select Question Sets (Tick to include):</label>
+            <div id="qSetContainer" class="question-sets-scroll">
               <!-- Dynamic Checkboxes loaded via JS -->
             </div>
           </div>
 
-          <!-- Select Game Theme (Sembunyi jika Whiteboard) -->
-          <div class="form-group game-only-field" id="themeGroup" style="margin-bottom: 15px;">
-            <label style="display: block; margin-bottom: 5px;">Game World / Theme</label>
-            <select id="selectTheme" style="width: 100%; padding: 8px; background: #0f172a; color: #38bdf8; border: 1px solid #38bdf8; border-radius: 4px; font-weight: bold;">
-              <option value="cyberpunk">🌃 Cyberpunk Neon City</option>
-              <option value="dungeon">🏰 Medieval Dungeon Escape</option>
-              <option value="galaxy">🚀 Deep Space Galaxy</option>
-              <option value="forest">🌲 Mystic Forest Adventure</option>
-            </select>
+          <div class="form-group" id="themeGroup" style="margin-bottom: 15px;">
+            <label>Game World / Theme</label>
+            <div class="theme-card-grid" role="radiogroup" aria-label="Game World / Theme">
+              <label class="theme-card selected">
+                <input type="radio" name="selectTheme" value="cyberpunk" checked>
+                <span class="theme-card-preview" style="background-image: url('assets/themes/cyberpunk.jpg');"></span>
+                <span class="theme-card-name">Cyberpunk</span>
+              </label>
+              <label class="theme-card">
+                <input type="radio" name="selectTheme" value="dungeon">
+                <span class="theme-card-preview" style="background-image: url('assets/themes/dungeon.jpg');"></span>
+                <span class="theme-card-name">Dungeon</span>
+              </label>
+              <label class="theme-card">
+                <input type="radio" name="selectTheme" value="space">
+                <span class="theme-card-preview" style="background-image: url('assets/themes/space.jpg');"></span>
+                <span class="theme-card-name">Space</span>
+              </label>
+              <label class="theme-card">
+                <input type="radio" name="selectTheme" value="forest">
+                <span class="theme-card-preview" style="background-image: url('assets/themes/forest.jpg');"></span>
+                <span class="theme-card-name">Forest</span>
+              </label>
+            </div>
           </div>
 
-          <!-- Generated PIN Preview -->
-          <div class="pin-preview" style="background: #0f172a; padding: 12px; border-radius: 6px; text-align: center; margin-bottom: 15px; border: 1px dashed #38bdf8;">
-            <span style="font-size: 11px; color: #94a3b8; text-transform: uppercase;">Generated Session PIN</span>
-            <div id="pinDisplay" style="font-size: 30px; font-weight: bold; color: #10b981; letter-spacing: 4px;">------</div>
-            <button type="button" id="reGenPinBtn" style="background: none; border: none; color: #38bdf8; cursor: pointer; font-size: 11px;">🎲 Regenerate PIN</button>
+          <div class="pin-preview">
+            <span class="pin-preview-label">Generated Session PIN</span>
+            <div id="pinDisplay">------</div>
+            <button type="button" id="reGenPinBtn">🎲 Regenerate PIN</button>
           </div>
 
           <button type="submit" id="submitSessionBtn" class="btn btn-primary" style="width: 100%; padding: 10px; font-weight: bold;">
             🚀 Launch Game Session
+          </button>
+          <button type="button" id="cancelEditSessionBtn" class="btn btn-outline" style="width: 100%; margin-top: 8px;" hidden>
+            Cancel Editing
           </button>
         </form>
       </div>
@@ -118,51 +395,22 @@
 
   <!-- Modal View Details for Question Set -->
   <div id="viewDetailModal" class="modal" style="display: none;">
-    <div class="modal-content" style="max-width: 550px; max-height: 80vh; overflow-y: auto; background: #1e293b; color: #fff; padding: 20px; border-radius: 8px;">
+    <div class="modal-content set-preview-content">
       <span class="close-btn" id="closeDetailModalBtn" style="float: right; cursor: pointer; font-size: 20px;">&times;</span>
-      <h2 id="detailTitle" style="color: #38bdf8; margin-bottom: 5px;">-</h2>
+      <h2 id="detailTitle">-</h2>
 
-      <div style="display: flex; gap: 10px; margin-bottom: 15px; font-size: 12px; color: #94a3b8;">
+      <div class="set-preview-meta">
         <span id="detailBadge" style="background: #0284c7; color:#fff; padding: 2px 6px; border-radius: 4px;">-</span>
-        <span>Difficulty: <strong id="detailDifficulty" style="color: #fff;">-</strong></span>
-        <span>Publisher: <strong id="detailPublisher" style="color: #fff;">-</strong></span>
+        <span>Difficulty: <strong id="detailDifficulty">-</strong></span>
+        <span>Publisher: <strong id="detailPublisher">-</strong></span>
       </div>
 
-      <hr style="border: 0.5px solid #334155; margin-bottom: 12px;">
+      <hr class="set-preview-divider">
 
       <h4 style="margin-bottom: 10px;">Questions Breakdown:</h4>
       <div id="detailQuestionsList"></div>
     </div>
   </div>
-
-  <!-- LOGIK UI TUKAR MOD DENGAN SCRIPT -->
-  <script style="display:none;">
-    // UI Logic toggle untuk Game vs Whiteboard
-    document.querySelectorAll('input[name="sessionType"]').forEach(radio => {
-      radio.addEventListener('change', (e) => {
-        const type = e.target.value;
-        const qGroup = document.getElementById('qSetGroup');
-        const themeGroup = document.getElementById('themeGroup');
-        const submitBtn = document.getElementById('submitSessionBtn');
-        const gameCard = document.getElementById('gameModeCard');
-        const wbCard = document.getElementById('whiteboardModeCard');
-
-        if (type === 'whiteboard') {
-          qGroup.style.display = 'none';
-          themeGroup.style.display = 'none';
-          submitBtn.innerHTML = '🎨 Launch Whiteboard Session';
-          gameCard.classList.remove('active');
-          wbCard.classList.add('active');
-        } else {
-          qGroup.style.display = 'block';
-          themeGroup.style.display = 'block';
-          submitBtn.innerHTML = '🚀 Launch Game Session';
-          wbCard.classList.remove('active');
-          gameCard.classList.add('active');
-        }
-      });
-    });
-  </script>
 
   <script type="module" src="js/create-game-session.js"></script>
   <script src="js/lecturer-sidebar.js"></script>

@@ -35,6 +35,7 @@ let draggedIndex = null; // Menyimpan indeks item yang sedang di-drag
 let isCustomized = false; // Elak overwrite jika lecturer dah delete/reorder soalan
 let gameStarted = false; // Kenapa game dah mula (status IN_GAME / IN_PROGRESS)
 let currentPlayers = null; // Salinan data pemain terkini supaya leaderboard boleh render sekali tukar view
+let hasLoadedPlayersSnapshot = false;
 const previousPlayerRanks = new Map();
 let finalPodiumSignature = '';
 
@@ -45,8 +46,99 @@ const leaderboardSummary = document.getElementById('leaderboardSummary');
 const podiumPanel = document.getElementById('podiumPanel');
 const lobbyGrid = document.getElementById('lobbyGrid');
 const bannerHint = document.getElementById('bannerHint');
+const showProjectorQrBtn = document.getElementById('showProjectorQrBtn');
+const projectorQrModal = document.getElementById('projectorQrModal');
+const projectorQrCode = document.getElementById('projectorQrCode');
+const projectorSessionPin = document.getElementById('projectorSessionPin');
+const closeProjectorQrBtn = document.getElementById('closeProjectorQrBtn');
+const copyJoinLinkBtn = document.getElementById('copyJoinLinkBtn');
+const copyJoinFeedback = document.getElementById('copyJoinFeedback');
 
 if (lobbyPinDisplay) lobbyPinDisplay.textContent = currentPin;
+if (projectorSessionPin) projectorSessionPin.textContent = currentPin || '------';
+if (!currentPin) {
+  if (showProjectorQrBtn) showProjectorQrBtn.disabled = true;
+  if (copyJoinLinkBtn) copyJoinLinkBtn.disabled = true;
+}
+
+function getStudentJoinUrl() {
+  const directoryPath = window.location.pathname.replace(/[^/]*$/, '');
+  return `${window.location.origin}${directoryPath}index.html?pin=${encodeURIComponent(currentPin)}`;
+}
+
+function renderProjectorQrCode() {
+  if (!projectorQrCode || !currentPin) return;
+  projectorQrCode.replaceChildren();
+
+  if (typeof window.QRCode !== 'function') {
+    projectorQrCode.textContent = 'QR code could not be loaded. Check your internet connection.';
+    console.error('Unable to render the session QR code: qrcodejs is unavailable.');
+    return;
+  }
+
+  try {
+    new window.QRCode(projectorQrCode, {
+      text: getStudentJoinUrl(),
+      width: 260,
+      height: 260,
+      colorDark: '#0f172a',
+      colorLight: '#ffffff',
+      correctLevel: window.QRCode.CorrectLevel.H
+    });
+  } catch (error) {
+    console.error('Unable to render the session QR code:', error);
+    projectorQrCode.textContent = 'QR code could not be displayed. Please use the Copy Join Link button.';
+  }
+}
+
+function closeProjectorQrModal() {
+  if (!projectorQrModal) return;
+  projectorQrModal.hidden = true;
+  showProjectorQrBtn?.focus();
+}
+
+if (showProjectorQrBtn && projectorQrModal) {
+  showProjectorQrBtn.addEventListener('click', () => {
+    if (!currentPin) return;
+    renderProjectorQrCode();
+    if (copyJoinFeedback) copyJoinFeedback.textContent = '';
+    projectorQrModal.hidden = false;
+    closeProjectorQrBtn?.focus();
+  });
+  closeProjectorQrBtn?.addEventListener('click', closeProjectorQrModal);
+  projectorQrModal.addEventListener('click', (event) => {
+    if (event.target === projectorQrModal) closeProjectorQrModal();
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && !projectorQrModal.hidden) closeProjectorQrModal();
+  });
+}
+
+if (copyJoinLinkBtn) {
+  copyJoinLinkBtn.addEventListener('click', async () => {
+    const joinUrl = getStudentJoinUrl();
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(joinUrl);
+      } else {
+        const field = document.createElement('textarea');
+        field.value = joinUrl;
+        field.setAttribute('readonly', '');
+        field.style.position = 'fixed';
+        field.style.opacity = '0';
+        document.body.appendChild(field);
+        field.select();
+        const copied = document.execCommand('copy');
+        field.remove();
+        if (!copied) throw new Error('Clipboard copy was not permitted.');
+      }
+      if (copyJoinFeedback) copyJoinFeedback.textContent = 'Join link copied.';
+    } catch (error) {
+      console.error('Unable to copy the session join link:', error);
+      if (copyJoinFeedback) copyJoinFeedback.textContent = 'Could not copy the link. Please copy it manually.';
+    }
+  });
+}
 
 // Theme Visual Styling Helper
 const themeStyles = {
@@ -129,8 +221,12 @@ function toggleGameView(inGame) {
   }
 
   // Paparkan leaderboard dengan data murid yang sudah diketahui apabila tukar ke view game
-  if (inGame && currentPlayers && leaderboardBody) {
-    renderLeaderboard(currentPlayers);
+  if (inGame && leaderboardBody) {
+    if (hasLoadedPlayersSnapshot) {
+      renderLeaderboard(currentPlayers);
+    } else {
+      leaderboardBody.innerHTML = '<tr><td class="lb-empty" colspan="9">Loading live players...</td></tr>';
+    }
   }
 }
 
@@ -141,9 +237,10 @@ function escapeHtml(text) {
 }
 
 function playerStatus(p) {
-  const progress = p.progress || {};
-  const status = progress.status || p.status;
-  const lastUpdated = Number(progress.last_updated || p.last_updated || 0);
+  const player = safePlayerRecord(p);
+  const progress = safePlayerRecord(player.progress);
+  const status = progress.status || player.status;
+  const lastUpdated = Number(progress.last_updated || player.last_updated || 0);
   const now = Date.now();
   const idleMs = now - lastUpdated;
 
@@ -156,12 +253,21 @@ function playerStatus(p) {
 }
 
 function currentQuestionNum(p) {
-  const progress = p.progress || {};
+  const progress = safePlayerRecord(safePlayerRecord(p).progress);
   const current = Number(progress.current_question_index || 0);
   const total = Number(progress.total_questions || activeQuestionList.length || 0);
   if (current > 0 && total > 0) return `${current} / ${total}`;
   if (current > 0) return `Q${current}`;
   return '-';
+}
+
+function safePlayerRecord(value) {
+  return value && typeof value === 'object' ? value : {};
+}
+
+function finiteNumber(value) {
+  const number = Number(value);
+  return Number.isFinite(number) ? number : 0;
 }
 
 function renderLeaderboard(players) {
@@ -174,19 +280,20 @@ function renderLeaderboard(players) {
   );
   leaderboardBody.innerHTML = '';
 
-  const pKeys = players ? Object.keys(players) : [];
+  const playerRecords = safePlayerRecord(players);
+  const pKeys = Object.keys(playerRecords);
 
   // Summary strip
   let playing = 0, finished = 0, idle = 0, waiting = 0;
   let totalScore = 0;
   pKeys.forEach((key) => {
-    const p = players[key];
+    const p = safePlayerRecord(playerRecords[key]);
     const st = playerStatus(p);
     if (st === 'playing') playing++;
     else if (st === 'finished') finished++;
     else if (st === 'idle') idle++;
     else waiting++;
-    totalScore += Number(p.score || 0);
+    totalScore += finiteNumber(p.score);
   });
 
   if (leaderboardSummary) {
@@ -206,30 +313,35 @@ function renderLeaderboard(players) {
   }
 
   const rows = pKeys.map((key) => {
-    const p = players[key];
-    const progress = p.progress || {};
-    const score = Number(p.score || 0);
-    const correct = Number(progress.correct_attempts || 0);
-    const totalAttempts = Number(progress.total_attempts || 0);
+    const p = safePlayerRecord(playerRecords[key]);
+    const progress = safePlayerRecord(p.progress);
+    const score = finiteNumber(p.score);
+    const correct = finiteNumber(progress.correct_attempts);
+    const totalAttempts = finiteNumber(progress.total_attempts);
     const accuracy = totalAttempts ? Math.round((correct / totalAttempts) * 100) : 0;
-    const streak = Number(p.bestStreak || p.streak || 0);
+    const streak = finiteNumber(p.bestStreak ?? p.streak);
     const status = playerStatus(p);
+    const profilePicture = [p.profile_picture, p.avatar]
+      .find((value) => typeof value === 'string' && value.trim()) || '';
+    const currentQuestion = currentQuestionNum(p);
     return {
       key,
-      name: p.name || key,
+      name: p.name ? String(p.name) : key,
       score,
       correct,
       totalAttempts,
       accuracy,
       streak,
       status,
-      profilePicture: p.profile_picture || '',
-      showcaseBadges: Array.isArray(p.showcase_badges) ? p.showcase_badges : [],
-      badgeProgress: p.badge_progress || {},
-      qText: currentQuestionNum(p),
-      questionIndex: Number(progress.current_question_index) || 0,
-      totalQuestions: Number(progress.total_questions || activeQuestionList.length) || 0,
-      time_taken: Number(progress.time_taken || 0)
+      profilePicture,
+      showcaseBadges: Array.isArray(p.showcase_badges)
+        ? p.showcase_badges
+        : Array.isArray(p.badges) ? p.badges : [],
+      badgeProgress: safePlayerRecord(p.badge_progress ?? p.badgeProgress),
+      qText: currentQuestion !== '-' ? currentQuestion : String(p.currentQuestion ?? '-'),
+      questionIndex: finiteNumber(progress.current_question_index),
+      totalQuestions: finiteNumber(progress.total_questions || activeQuestionList.length),
+      time_taken: finiteNumber(progress.time_taken)
     };
   });
 
@@ -267,21 +379,21 @@ function renderLeaderboard(players) {
 
     const qProgress = row.qText;
     const questionPercent = row.totalQuestions
-      ? Math.min(100, Math.round((row.questionIndex / row.totalQuestions) * 100))
+      ? Math.max(0, Math.min(100, Math.round((row.questionIndex / row.totalQuestions) * 100)))
       : 0;
 
     tr.innerHTML = `
       <td class="lb-rank">${isTop ? rankEmoji[idx] : idx + 1}</td>
       <td></td>
-      <td><span class="lb-score">${row.score}</span></td>
-      <td>${escapeHtml(qProgress)}</td>
+      <td><span class="lb-score">${row.score ?? 0}</span></td>
+      <td>${escapeHtml(qProgress ?? '-')}</td>
       <td>
         <div class="lb-bar"><div style="width: ${questionPercent}%;"></div></div>
         <span class="lb-sub">${questionPercent}% complete</span>
       </td>
-      <td>${row.accuracy}%</td>
-      <td>${row.streak} <span class="lb-sub">🔥</span></td>
-      <td class="lb-movement ${movement.className}">${movement.text}</td>
+      <td>${row.accuracy ?? 0}%</td>
+      <td>${row.streak ?? 0} <span class="lb-sub">🔥</span></td>
+      <td class="lb-movement ${movement?.className || ''}">${movement?.text || '—'}</td>
       <td><span class="${statusClass}">${escapeHtml(row.status.charAt(0).toUpperCase() + row.status.slice(1))}</span></td>
     `;
     const nameCell = tr.children[1];
@@ -319,7 +431,11 @@ function renderLeaderboard(players) {
 // 2. LISTEN TO JOINED PLAYERS REAL-TIME
 const playersRef = ref(database, `GAME_SESSIONS/${currentPin}/players`);
 onValue(playersRef, (snapshot) => {
-  const players = snapshot.exists() ? snapshot.val() : null;
+  const snapshotValue = snapshot.val();
+  const players = snapshot.exists() && snapshotValue && typeof snapshotValue === 'object'
+    ? snapshotValue
+    : null;
+  hasLoadedPlayersSnapshot = true;
   currentPlayers = players;
   const pKeys = players ? Object.keys(players) : [];
 
@@ -333,16 +449,18 @@ onValue(playersRef, (snapshot) => {
 
   if (!playersList) return;
   playersList.innerHTML = '';
-  if (players) {
+  if (pKeys.length) {
     pKeys.forEach((key) => {
-      const p = players[key];
+      const p = safePlayerRecord(players[key]);
       const pBadge = document.createElement('div');
       pBadge.className = 'session-player-chip';
       pBadge.style.cssText = "display:flex; align-items:center; gap:7px; flex-wrap:wrap; background: #0f172a; border: 1px solid #38bdf8; color: #fff; padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: bold;";
       const avatar = document.createElement('img');
       avatar.className = 'session-chip-avatar';
       avatar.alt = '';
-      avatar.src = /^(https:|data:image\/)/i.test(p.profile_picture || '') ? p.profile_picture : 'assets/mazeprog-logo.png';
+      const profilePicture = [p.profile_picture, p.avatar]
+        .find((value) => typeof value === 'string' && value.trim()) || '';
+      avatar.src = /^(https:|data:image\/)/i.test(profilePicture) ? profilePicture : 'assets/mazeprog-logo.png';
       const playerName = document.createElement('span');
       playerName.textContent = `🎮 ${p.name || key}`;
       pBadge.append(avatar, playerName);
@@ -392,26 +510,31 @@ function renderPodium(rows) {
   cards.className = 'podium-cards';
   [rows[1], rows[0], rows[2]].filter(Boolean).forEach((row) => {
     const place = rows.indexOf(row) + 1;
+    const name = row.name ? String(row.name) : 'Student';
     const card = document.createElement('article');
     card.className = `podium-card place-${place}`;
     const avatar = document.createElement('img');
     avatar.className = 'podium-avatar';
-    avatar.alt = `${row.name}'s avatar`;
-    if (/^(https:|data:image\/)/i.test(row.profilePicture)) avatar.src = row.profilePicture;
+    avatar.alt = `${name}'s avatar`;
+    if (/^(https:|data:image\/)/i.test(row.profilePicture || '')) avatar.src = row.profilePicture;
     else {
       avatar.src = 'assets/mazeprog-logo.png';
       avatar.alt = 'MazeProg avatar';
     }
     const rank = document.createElement('strong');
-    rank.textContent = ['🥇 1st Place', '🥈 2nd Place', '🥉 3rd Place'][index];
-    const name = document.createElement('span');
-    name.textContent = row.name;
+    rank.textContent = ['🥇 1st Place', '🥈 2nd Place', '🥉 3rd Place'][place - 1] || `${place}th Place`;
+    const playerName = document.createElement('span');
+    playerName.textContent = name;
     const result = document.createElement('small');
-    result.textContent = `${row.score} pts · ${row.accuracy}% accuracy`;
+    result.textContent = `${finiteNumber(row.score)} pts · ${finiteNumber(row.accuracy)}% accuracy`;
     const badges = document.createElement('div');
     badges.className = 'podium-badges';
-    appendEquippedBadges(badges, row.showcaseBadges, row.badgeProgress);
-    card.append(avatar, rank, name, result, badges);
+    appendEquippedBadges(
+      badges,
+      Array.isArray(row.showcaseBadges) ? row.showcaseBadges : [],
+      safePlayerRecord(row.badgeProgress)
+    );
+    card.append(avatar, rank, playerName, result, badges);
     cards.appendChild(card);
   });
   podiumPanel.append(heading, cards);

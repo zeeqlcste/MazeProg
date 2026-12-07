@@ -32,6 +32,26 @@
     .lb-movement.is-down { color: #fca5a5; }
     .lb-movement.is-new { color: #7dd3fc; }
     .lb-row-moving { background: rgba(56, 189, 248, .1); }
+    .session-pin-tools { display: flex; align-items: center; justify-content: flex-end; gap: 12px; }
+    .session-pin-copy { text-align: right; }
+    .session-pin-tools .session-pin-label { display: block; color: var(--text-secondary, #94a3b8); font-size: 12px; }
+    .qr-code-button { display: inline-flex; min-height: 40px; align-items: center; justify-content: center; gap: 8px; padding: 8px 13px; border: 1px solid var(--border-subtle, #334155); border-radius: 10px; background: var(--bg-card, #1e293b); color: var(--text-primary, #f8fafc); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; transition: border-color .2s ease, transform .2s ease, background .2s ease; }
+    .qr-code-button:hover { transform: translateY(-1px); border-color: #a855f7; background: rgba(168, 85, 247, .12); }
+    .qr-code-button svg { width: 17px; height: 17px; fill: none; stroke: #c084fc; stroke-width: 1.8; }
+    .projector-qr-overlay { position: fixed; inset: 0; z-index: 120; display: grid; place-items: center; overflow-y: auto; padding: 20px; background: rgba(3, 7, 18, .82); backdrop-filter: blur(7px); }
+    .projector-qr-overlay[hidden] { display: none; }
+    .projector-qr-dialog { position: relative; display: grid; width: min(100%, 480px); justify-items: center; gap: 14px; padding: 30px 28px 26px; border: 1px solid var(--border-subtle, #334155); border-radius: 20px; background: var(--bg-card, #1e293b); color: var(--text-primary, #f8fafc); box-shadow: 0 24px 70px rgba(0, 0, 0, .42); text-align: center; }
+    html[data-maze-theme="light"] .projector-qr-dialog { --bg-card: #fff; --border-subtle: #cbd5e1; --text-primary: #1e293b; --text-secondary: #475569; }
+    .projector-qr-dialog h2 { margin: 0; color: var(--text-primary, #f8fafc); font-family: Inter, Poppins, system-ui, sans-serif; font-size: 22px; }
+    .projector-qr-dialog p { margin: 0; color: var(--text-secondary, #94a3b8); font-size: 13px; }
+    .projector-qr-close { position: absolute; top: 10px; right: 12px; display: grid; width: 36px; height: 36px; place-items: center; border: 1px solid var(--border-subtle, #334155); border-radius: 10px; background: transparent; color: var(--text-primary, #f8fafc); font-size: 22px; cursor: pointer; }
+    .projector-qr-frame { display: grid; width: 292px; height: 292px; place-items: center; padding: 16px; border: 1px solid #e2e8f0; border-radius: 14px; background: #fff; }
+    #projectorQrCode { display: grid; width: 100%; min-width: 1px; min-height: 1px; place-items: center; }
+    #projectorQrCode img, #projectorQrCode canvas { display: block; max-width: 100%; height: auto; }
+    .projector-session-pin { color: var(--text-primary, #f8fafc); font-family: Inter, Poppins, system-ui, sans-serif; font-size: clamp(32px, 8vw, 44px); font-weight: 800; letter-spacing: .16em; line-height: 1; }
+    .copy-join-link { min-height: 44px; padding: 10px 20px; border: 0; border-radius: 999px; background: #a855f7; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+    .copy-join-link:hover { background: #9333ea; }
+    .copy-join-feedback { min-height: 18px; color: #6ee7b7 !important; font-size: 12px !important; }
     .session-podium { margin: 0 0 18px; }
     .session-podium h3 { margin: 0 0 12px; color: #f8fafc; }
     .podium-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: end; }
@@ -55,7 +75,7 @@
     @media (prefers-reduced-motion: reduce) {
       .podium-card { animation-duration: .01ms; }
     }
-    @media (max-width: 640px) { .podium-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; } .podium-card { padding: 10px 4px; font-size: 11px; } .podium-avatar { width: 42px; height: 42px; } }
+    @media (max-width: 640px) { .podium-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; } .podium-card { padding: 10px 4px; font-size: 11px; } .podium-avatar { width: 42px; height: 42px; } .projector-qr-dialog { padding: 30px 16px 22px; } .projector-qr-frame { width: min(292px, 80vw); height: min(292px, 80vw); padding: 12px; } }
   </style>
   
 </head>
@@ -68,9 +88,15 @@
         <a class="site-brand site-brand--compact" href="lecturer-dashboard.html" aria-label="MazeProg lecturer dashboard"><img src="assets/mazeprog-logo.png" alt="MazeProg"></a>
         <button onclick="window.location.href='create-game-session.html'" class="btn btn-outline">&larr; Back to Sessions</button>
       </div>
-      <div style="text-align: right;">
-        <span style="font-size: 12px; color: #94a3b8;">ACTIVE GAME PIN</span>
-        <h1 id="lobbyPinDisplay" style="font-size: 36px; color: #10b981; margin: 0; letter-spacing: 4px;">------</h1>
+      <div class="session-pin-tools">
+        <div class="session-pin-copy">
+          <span class="session-pin-label">ACTIVE GAME PIN</span>
+          <h1 id="lobbyPinDisplay" style="font-size: 36px; color: #10b981; margin: 0; letter-spacing: 4px;">------</h1>
+        </div>
+        <button id="showProjectorQrBtn" class="qr-code-button" type="button" aria-haspopup="dialog" aria-controls="projectorQrModal">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><path d="M14 14h3v3h-3zm4 4h3v3h-3zm3-4v2m-7 4v1"></path></svg>
+          QR Code
+        </button>
       </div>
     </header>
 
@@ -149,6 +175,19 @@
     </div>
   </div>
 
+  <div id="projectorQrModal" class="projector-qr-overlay" role="presentation" hidden>
+    <section class="projector-qr-dialog" role="dialog" aria-modal="true" aria-labelledby="projectorQrTitle" aria-describedby="projectorQrDescription">
+      <button id="closeProjectorQrBtn" class="projector-qr-close" type="button" aria-label="Close QR code dialog">&times;</button>
+      <h2 id="projectorQrTitle">Join this game session</h2>
+      <p id="projectorQrDescription">Scan the QR code to sign in and join the waiting room.</p>
+      <div class="projector-qr-frame"><div id="projectorQrCode" role="img" aria-label="QR code for joining this game session"></div></div>
+      <div id="projectorSessionPin" class="projector-session-pin">------</div>
+      <button id="copyJoinLinkBtn" class="copy-join-link" type="button">Copy Join Link</button>
+      <p id="copyJoinFeedback" class="copy-join-feedback" aria-live="polite"></p>
+    </section>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script type="module" src="js/lecturer-session-room.js"></script>
 </body>
 </html>

@@ -8,7 +8,27 @@
   <link rel="stylesheet" href="css/student-sidebar.css">
   <script defer src="js/site-toolbar.js"></script>
   <style>
-    .student-dashboard { max-width: 1380px; margin: 0 auto; }
+    html { scroll-behavior: smooth; scroll-padding-top: 88px; }
+    .student-dashboard {
+      --bg-card: #1e293b;
+      --bg-subcard: #111827;
+      --border-subtle: #334155;
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      max-width: 1380px;
+      margin: 0 auto;
+    }
+
+    html[data-maze-theme="light"] .student-dashboard {
+      --bg-card: #fff;
+      --bg-subcard: #f8fafc;
+      --border-subtle: #cbd5e1;
+      --text-primary: #1e293b;
+      --text-secondary: #64748b;
+    }
+
     .profile-nav-btn {
       display: flex;
       align-items: center;
@@ -36,52 +56,71 @@
       font-size: 14px;
       font-weight: 600;
     }
+    .student-dashboard h2, .student-dashboard h3 { font-family: Inter, Poppins, system-ui, sans-serif; }
     .student-welcome { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; flex-wrap: wrap; margin-bottom: 22px; }
-    .student-welcome h1 { margin: 0 0 6px; font-size: clamp(26px, 3vw, 36px); }
-    .student-welcome p { max-width: 680px; color: #94a3b8; line-height: 1.6; }
-    .student-summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0 0 24px; }
-    .student-summary-card { min-height: 106px; padding: 17px; border: 1px solid #334155; border-radius: 12px; background: linear-gradient(145deg, rgba(30, 41, 59, .94), rgba(17, 24, 39, .9)); }
-    .student-summary-card span { display: block; color: #94a3b8; font-size: 12px; }
-    .student-summary-card strong { display: block; margin-top: 7px; color: #f8fafc; font-size: 25px; }
-    .class-leaderboard { margin: 24px 0; }
-    .class-leaderboard h2 { margin: 0 0 5px; font-size: 19px; }
-    .class-leaderboard > p { margin: 0 0 12px; color: #94a3b8; font-size: 13px; }
-    .class-leaderboard-wrap { overflow-x: auto; border: 1px solid #334155; border-radius: 10px; }
-    .class-leaderboard table { width: 100%; min-width: 520px; border-collapse: collapse; text-align: left; }
-    .class-leaderboard th, .class-leaderboard td { padding: 11px 14px; border-bottom: 1px solid #334155; }
-    .class-leaderboard th { color: #94a3b8; font-size: 11px; text-transform: uppercase; }
-    .class-leaderboard td { color: #e2e8f0; font-size: 13px; }
-    .class-leaderboard tr.is-current-user { background: rgba(56, 189, 248, .1); }
+    .student-welcome h1 { margin: 0 0 6px; font-family: Inter, Poppins, system-ui, sans-serif; font-size: clamp(26px, 3vw, 36px); font-weight: 700; letter-spacing: -.025em; }
+    .student-welcome p { max-width: 680px; color: var(--text-secondary); line-height: 1.6; }
+    .student-summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 0 0 24px; }
+    .student-summary-card { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 13px; min-height: 112px; padding: 19px; border: 1px solid var(--border-subtle); border-radius: 14px; background: var(--bg-card); }
+    .summary-icon { display: grid; place-items: center; width: 42px; height: 42px; grid-row: span 3; border-radius: 13px; background: rgba(168, 85, 247, .14); color: #c084fc; }
+    .summary-icon svg { width: 21px; height: 21px; }
+    .summary-label { color: var(--text-secondary); font-size: 13px; font-weight: 600; }
+    .student-summary-card strong { color: var(--text-primary); font-size: 26px; line-height: 1.15; }
+    .summary-caption { color: var(--text-secondary); font-size: 11px; }
+    .student-dashboard-card { min-width: 0; padding: 20px; border: 1px solid var(--border-subtle); border-radius: 14px; background: var(--bg-card); }
+    .student-dashboard-bento { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: stretch; margin-bottom: 22px; }
+    .class-leaderboard { display: flex; flex-direction: column; min-width: 0; scroll-margin-top: 24px; }
+    .class-leaderboard h2, .learning-panel-title { margin: 0 0 5px; color: var(--text-primary); font-size: 19px; }
+    .class-leaderboard > p { margin: 0 0 14px; color: var(--text-secondary); font-size: 13px; line-height: 1.5; }
+    .class-leaderboard-wrap { flex: 1; min-height: 180px; max-height: 360px; overflow-y: auto; overflow-x: auto; border: 1px solid var(--border-subtle); border-radius: 10px; scrollbar-width: thin; scrollbar-color: #64748b transparent; }
+    .class-leaderboard table { width: 100%; min-width: 480px; border-collapse: separate; border-spacing: 0; text-align: left; }
+    .class-leaderboard th, .class-leaderboard td { padding: 11px 12px; border-bottom: 1px solid var(--border-subtle); }
+    .class-leaderboard th { position: sticky; top: 0; z-index: 1; background: var(--bg-card); color: var(--text-secondary); font-size: 11px; text-transform: uppercase; letter-spacing: .04em; }
+    .class-leaderboard td { color: var(--text-primary); font-size: 13px; }
+    .class-leaderboard tbody tr:last-child td { border-bottom: 0; }
+    .class-leaderboard tr.is-current-user { background: rgba(168, 85, 247, .12); }
+    .class-leaderboard tr.is-current-user td:first-child { box-shadow: inset 3px 0 #a855f7; }
     .class-leaderboard .rank-cell { font-weight: 800; }
-    .student-actions { margin-bottom: 24px; }
-    .student-actions .dash-card { scroll-margin-top: 24px; }
-    .student-actions .dash-card p { min-height: 42px; color: #cbd5e1; line-height: 1.55; }
-    .recommended-practice { display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap; padding: 19px 21px; border: 1px solid rgba(56, 189, 248, .3); border-radius: 12px; background: linear-gradient(110deg, rgba(14, 165, 233, .12), rgba(17, 24, 39, .8)); scroll-margin-top: 24px; }
-    .recommended-practice h2 { margin: 0 0 5px; font-size: 17px; }
-    .recommended-practice p { margin: 0; color: #94a3b8; font-size: 13px; line-height: 1.5; }
-    .student-learning-section { margin-top: 24px; display: grid; gap: 18px; scroll-margin-top: 24px; }
-    .learning-panel { padding: 18px 0; border-top: 1px solid #334155; }
-    .learning-panel h2 { margin: 0 0 5px; font-size: 19px; }
-    .learning-panel > p { margin: 0 0 13px; color: #94a3b8; font-size: 13px; }
-    .topic-mastery-list, .question-history-list { display: grid; gap: 10px; }
-    .topic-mastery-row, .question-history-card, .history-session-card { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; padding: 14px; background: #111827; border: 1px solid #334155; border-radius: 8px; }
-    .mastery-state { color: #bae6fd; font-size: 12px; }
-    .progress-tabs { display: flex; gap: 8px; margin-bottom: 18px; border-bottom: 1px solid #334155; }
-    .progress-tab { padding: 10px 14px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: #94a3b8; font: inherit; font-weight: 700; cursor: pointer; }
-    .progress-tab[aria-selected="true"] { border-bottom-color: #38bdf8; color: #f8fafc; }
+    .student-actions { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 16px; min-width: 0; }
+    .student-action-subgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; min-width: 0; }
+    .student-actions .dash-card { display: flex; flex-direction: column; min-width: 0; scroll-margin-top: 24px; }
+    .student-actions .dash-card p { flex: 1; min-height: 42px; color: var(--text-secondary); line-height: 1.55; }
+    .student-actions .dash-card > .btn, .student-actions #joinSessionBtn { margin-top: auto; }
+    .recommended-practice { display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap; margin: 0 0 16px; padding: 19px 21px; border: 1px solid rgba(168, 85, 247, .35); border-radius: 14px; background: linear-gradient(110deg, rgba(168, 85, 247, .1), var(--bg-card)); scroll-margin-top: 24px; }
+    .recommended-practice h2 { margin: 0 0 5px; color: var(--text-primary); font-size: 17px; }
+    .recommended-practice p { margin: 0; color: var(--text-secondary); font-size: 13px; line-height: 1.5; }
+    .student-learning-section { grid-column: 1 / -1; width: 100%; min-width: 0; margin-bottom: 24px; scroll-margin-top: 24px; }
+    .learning-panel { display: flex; flex-direction: column; min-width: 0; height: 100%; }
+    .learning-panel-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 14px; }
+    .learning-panel-title { margin: 0; }
+    .progress-tabs { display: flex; gap: 4px; margin: 0; border-bottom: 1px solid var(--border-subtle); }
+    .progress-tab { padding: 9px 11px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--text-secondary); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .progress-tab[aria-selected="true"] { border-bottom-color: #a855f7; color: var(--text-primary); }
+    .topic-progress-panel > p, #questionHistoryPanel > p { margin: 0 0 12px; color: var(--text-secondary); font-size: 13px; line-height: 1.5; }
+    .topic-mastery-list, .question-history-list { display: grid; max-height: 380px; gap: 10px; overflow-y: auto; padding: 1px 5px 1px 1px; scrollbar-width: thin; scrollbar-color: #64748b transparent; }
+    .topic-mastery-row, .question-history-card, .history-session-card { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; padding: 14px; background: var(--bg-subcard); border: 1px solid var(--border-subtle); border-radius: 10px; }
+    .topic-mastery-row { display: grid; gap: 9px; }
+    .topic-mastery-details { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .topic-mastery-title { color: var(--text-primary); }
+    .mastery-state { color: var(--text-secondary); font-size: 12px; }
+    .topic-progress-track { height: 7px; overflow: hidden; border-radius: 999px; background: rgba(148, 163, 184, .2); }
+    .topic-progress-fill { height: 100%; border-radius: inherit; transition: width .35s ease; }
+    .topic-progress-fill.is-low { background: linear-gradient(90deg, #ef4444, #f59e0b); }
+    .topic-progress-fill.is-mid { background: linear-gradient(90deg, #a855f7, #38bdf8); }
+    .topic-progress-fill.is-high { background: linear-gradient(90deg, #10b981, #34d399); }
     .progress-tab:focus-visible, .question-history-card button:focus-visible { outline: 2px solid #38bdf8; outline-offset: 3px; }
     .history-details { flex: 1; min-width: min(100%, 260px); }
     .history-session-details { display: grid; flex-basis: 100%; gap: 10px; padding-top: 12px; border-top: 1px solid #334155; }
     .history-session-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
     .history-session-heading h3 { margin: 0; font-size: 15px; }
-    .history-session-summary { margin: 5px 0 0; color: #94a3b8; font-size: 12px; line-height: 1.5; }
-    .history-question-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px; background: #0b1329; border: 1px solid #334155; border-radius: 7px; }
-    .history-question { margin: 6px 0; color: #e2e8f0; line-height: 1.5; }
-    .history-meta { margin: 0; color: #94a3b8; font-size: 12px; line-height: 1.5; }
+    .history-session-summary { margin: 5px 0 0; color: var(--text-secondary); font-size: 12px; line-height: 1.5; }
+    .history-question-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px; background: var(--bg-subcard); border: 1px solid var(--border-subtle); border-radius: 8px; }
+    .history-question { margin: 6px 0; color: var(--text-primary); line-height: 1.5; }
+    .history-meta { margin: 0; color: var(--text-secondary); font-size: 12px; line-height: 1.5; }
     .history-result { display: inline-block; margin-top: 8px; padding: 3px 8px; border-radius: 999px; background: rgba(52, 211, 153, .12); color: #6ee7b7; font-size: 11px; font-weight: 700; }
     .history-result.needs-review { background: rgba(251, 191, 36, .12); color: #fcd34d; }
     .history-code { overflow-x: auto; margin: 8px 0; padding: 10px; border-radius: 6px; background: #030712; color: #bae6fd; font-size: 12px; white-space: pre-wrap; }
-    .history-revision { flex-basis: 100%; padding: 16px; border: 1px solid #334155; border-radius: 8px; background: #0b1329; }
+    .history-revision { flex-basis: 100%; padding: 16px; border: 1px solid var(--border-subtle); border-radius: 8px; background: var(--bg-subcard); }
     .history-revision-feedback { min-height: 22px; margin: 10px 0; color: #fcd34d; font-size: 13px; font-weight: 600; }
     .history-revision-feedback.correct { color: #6ee7b7; }
     .history-revision-feedback.incorrect { color: #fca5a5; }
@@ -96,16 +135,29 @@
     .history-revision .code-line { font-family: monospace; }
     .student-dashboard .empty-state-link { color: #7dd3fc; text-decoration: none; font-weight: 600; }
     .student-dashboard .empty-state-link:hover { text-decoration: underline; }
+    .student-dashboard-card, .student-summary-card, .topic-mastery-row, .question-history-card, .history-session-card { box-shadow: 0 10px 28px rgba(15, 23, 42, .08); }
+    .student-dashboard ::-webkit-scrollbar { width: 7px; height: 7px; }
+    .student-dashboard ::-webkit-scrollbar-thumb { border-radius: 999px; background: #64748b; }
+    .student-dashboard ::-webkit-scrollbar-track { background: transparent; }
+    @media (max-width: 1100px) {
+      .student-dashboard-bento { grid-template-columns: 1fr; }
+    }
     @media (max-width: 760px) {
-      .student-summary { grid-template-columns: 1fr; gap: 9px; }
-      .student-summary-card { min-height: 84px; padding: 14px 16px; }
-      .student-summary-card strong { font-size: 22px; }
+      .student-action-subgrid { grid-template-columns: 1fr; }
+      .student-action-subgrid .dash-card { min-height: 210px; }
+      .student-summary-card { min-height: 100px; padding: 15px; }
+      .learning-panel-header { gap: 10px; }
+      .progress-tabs { width: 100%; }
+      .progress-tab { flex: 1; padding-inline: 8px; }
     }
     @media (max-width: 640px) {
-      .learning-panel { padding: 16px 0; }
+      .student-dashboard-card { padding: 16px; }
       .student-welcome { align-items: flex-start; }
       .student-welcome h1 { font-size: 27px; }
       .history-revision .mcq-options-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 420px) {
+      .student-summary { grid-template-columns: 1fr; gap: 10px; }
     }
   </style>
 </head>
@@ -126,41 +178,59 @@
     </header>
 
     <section class="student-summary" aria-label="Learning summary" aria-live="polite">
-      <div class="student-summary-card"><span>Topics explored</span><strong id="topicsPracticed">—</strong></div>
-      <div class="student-summary-card"><span>Overall accuracy</span><strong id="averageAccuracy">—</strong></div>
-    </section>
-
-    <section class="class-leaderboard" aria-labelledby="classLeaderboardTitle">
-      <h2 id="classLeaderboardTitle">Class leaderboard</h2>
-      <p>Live rankings by total XP, with highest streak and badges as tie-breakers.</p>
-      <div class="class-leaderboard-wrap">
-        <table>
-          <thead><tr><th>Rank</th><th>Student</th><th>Total XP</th><th>Best streak</th><th>Badges</th></tr></thead>
-          <tbody id="classLeaderboardBody"><tr><td colspan="5">Loading class rankings...</td></tr></tbody>
-        </table>
+      <div class="student-summary-card">
+        <span class="summary-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21z"/><path d="M4 5.5v13A2.5 2.5 0 0 1 6.5 16H20"/><path d="M8 7h8"/></svg>
+        </span>
+        <span class="summary-label">Topics explored</span>
+        <strong id="topicsPracticed">—</strong>
+        <span class="summary-caption">Across your practice topics</span>
+      </div>
+      <div class="student-summary-card">
+        <span class="summary-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 19 6v5c0 4.5-2.9 8-7 10-4.1-2-7-5.5-7-10V6z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></svg>
+        </span>
+        <span class="summary-label">Overall accuracy</span>
+        <strong id="averageAccuracy">—</strong>
+        <span class="summary-caption">Correct answers so far</span>
       </div>
     </section>
 
-    <div class="card-grid student-actions">
-      <div class="dash-card" id="join-class">
-        <h3>Join a class session</h3>
-        <p>Enter the session PIN from your lecturer to join a live MazeProg challenge.</p>
-        <label for="sessionPinInput" style="display:block; color:#94a3b8; font-size:12px; margin-bottom:6px;">Session PIN</label>
-        <input type="text" id="sessionPinInput" inputmode="numeric" autocomplete="one-time-code" placeholder="Enter your session PIN" aria-label="Session PIN" style="width:100%; padding:0.65rem; margin-bottom:0.6rem; background:#0f172a; color:white; border:1px solid #334155; border-radius:6px;">
-        <button id="joinSessionBtn" class="btn btn-primary" type="button" style="width: 100%;">Join session</button>
-      </div>
+    <div class="student-dashboard-bento">
+      <section class="class-leaderboard student-dashboard-card" aria-labelledby="classLeaderboardTitle">
+        <h2 id="classLeaderboardTitle">Class leaderboard</h2>
+        <p>Live rankings by total XP, with highest streak and badges as tie-breakers.</p>
+        <div class="class-leaderboard-wrap">
+          <table>
+            <thead><tr><th>Rank</th><th>Student</th><th>Total XP</th><th>Best streak</th><th>Badges</th></tr></thead>
+            <tbody id="classLeaderboardBody"><tr><td colspan="5">Loading class rankings...</td></tr></tbody>
+          </table>
+        </div>
+      </section>
 
-      <div class="dash-card">
-        <h3>Learn C++ step by step</h3>
-        <p>Explore a guided course on syntax, data types, operators, and control structures. Learn one concept at a time with examples and quick checks.</p>
-        <a class="btn btn-outline" href="student-learn.html" style="width: 100%; text-align:center;">Continue learning</a>
-      </div>
+      <section class="student-actions" aria-label="Quick actions">
+        <div class="dash-card" id="join-class">
+          <h3>Join a class session</h3>
+          <p>Enter the session PIN from your lecturer to join a live MazeProg challenge.</p>
+          <label for="sessionPinInput" style="display:block; color:#94a3b8; font-size:12px; margin-bottom:6px;">Session PIN</label>
+          <input type="text" id="sessionPinInput" inputmode="numeric" autocomplete="one-time-code" placeholder="Enter your session PIN" aria-label="Session PIN" style="width:100%; padding:0.65rem; margin-bottom:0.6rem; background:#0f172a; color:white; border:1px solid #334155; border-radius:6px;">
+          <button id="joinSessionBtn" class="btn btn-primary" type="button" style="width: 100%;">Join session</button>
+        </div>
 
-      <div class="dash-card">
-        <h3>Explore your badges</h3>
-        <p>See what you have earned, check your progress, and find out exactly how to unlock every badge tier.</p>
-        <a class="btn btn-outline" href="student-badges.html" style="width: 100%; text-align:center;">Open badge collection</a>
-      </div>
+        <div class="student-action-subgrid">
+          <div class="dash-card">
+            <h3>Learn C++ step by step</h3>
+            <p>Explore a guided course on syntax, data types, operators, and control structures. Learn one concept at a time with examples and quick checks.</p>
+            <a class="btn btn-outline" href="student-learn.html" style="width: 100%; text-align:center;">Continue learning</a>
+          </div>
+
+          <div class="dash-card">
+            <h3>Explore your badges</h3>
+            <p>See what you have earned, check your progress, and find out exactly how to unlock every badge tier.</p>
+            <a class="btn btn-outline" href="student-badges.html" style="width: 100%; text-align:center;">Open badge collection</a>
+          </div>
+        </div>
+      </section>
     </div>
 
     <section class="recommended-practice" aria-live="polite">
@@ -171,14 +241,16 @@
       <a id="recommendedPracticeBtn" class="btn btn-primary" href="student-learn.html">Explore C++ lessons</a>
     </section>
 
-    <section id="my-progress" class="student-learning-section" aria-live="polite">
+    <section id="my-progress" class="student-learning-section student-dashboard-card" aria-live="polite">
       <div class="learning-panel">
-        <div class="progress-tabs" role="tablist" aria-label="Progress views">
-          <button id="topicProgressTab" class="progress-tab" type="button" role="tab" aria-selected="true" aria-controls="topicProgressPanel">Topic Progress</button>
-          <button id="question-history" class="progress-tab" type="button" role="tab" aria-selected="false" aria-controls="questionHistoryPanel" tabindex="-1">Question History</button>
+        <div class="learning-panel-header">
+          <h2 class="learning-panel-title">My topic progress</h2>
+          <div class="progress-tabs" role="tablist" aria-label="Progress views">
+            <button id="topicProgressTab" class="progress-tab" type="button" role="tab" aria-selected="true" aria-controls="topicProgressPanel">Topic Progress</button>
+            <button id="question-history" class="progress-tab" type="button" role="tab" aria-selected="false" aria-controls="questionHistoryPanel" tabindex="-1">Question History</button>
+          </div>
         </div>
-        <section id="topicProgressPanel" role="tabpanel" aria-labelledby="topicProgressTab">
-          <h2>My topic progress</h2>
+        <section id="topicProgressPanel" class="topic-progress-panel" role="tabpanel" aria-labelledby="topicProgressTab">
           <p>See what you have been practising and which topics may need another look.</p>
           <div id="topicMasteryList" class="topic-mastery-list"><p>Loading your topic progress...</p></div>
         </section>

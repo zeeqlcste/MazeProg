@@ -5,74 +5,169 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>MazeProg - Register</title>
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/auth-pages.css">
   <script defer src="js/site-toolbar.js"></script>
 </head>
-<body>
+<body class="auth-page auth-page--register">
   <div class="auth-container">
-    <form class="auth-card" id="registerForm">
-      <a class="site-brand site-brand--auth" href="index.html" aria-label="MazeProg home"><img src="assets/mazeprog-logo.png" alt="MazeProg"></a>
-      <h2>Create an Account</h2>
-      
-      <div class="form-group">
-        <label for="username">Full Name</label>
-        <input type="text" id="username" required placeholder="John Doe">
-      </div>
+    <div class="auth-split-card is-register">
+      <form class="auth-card auth-card--register auth-form-panel" id="registerForm">
+        <a class="site-brand site-brand--auth" href="index.html" aria-label="MazeProg home"><img src="assets/mazeprog-logo.png" alt="MazeProg"></a>
+        <h2>Create an Account</h2>
 
-      <div class="form-group">
-        <label for="regEmail">Email</label>
-        <input type="email" id="regEmail" required placeholder="name@example.com">
-      </div>
-
-      <div class="form-group">
-        <label for="regPassword">Password</label>
-        <input type="password" id="regPassword" required placeholder="••••••••">
-      </div>
-
-      <div class="form-group">
-        <label for="role">Role</label>
-        <select id="role" required>
-          <option value="student">Student</option>
-          <option value="lecturer">Lecturer</option>
-        </select>
-      </div>
-
-      <!-- Fields specific to Student -->
-      <div id="studentFields">
         <div class="form-group">
-          <label for="studentFaculty">Faculty</label>
-          <input type="text" id="studentFaculty" placeholder="e.g., FSKM">
+          <label for="username">Full Name</label>
+          <div class="auth-input-wrap">
+            <svg class="auth-input-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg>
+            <input type="text" id="username" required placeholder="John Doe">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="role">Role</label>
+          <div class="auth-input-wrap">
+            <svg class="auth-input-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3 8l9 5 9-5-9-5Z"></path><path d="m3 12 9 5 9-5M3 16l9 5 9-5"></path></svg>
+            <select id="role" required>
+              <option value="student">Student</option>
+              <option value="lecturer">Lecturer</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group auth-field-span">
+          <label for="regEmail">Email</label>
+          <div class="auth-input-wrap">
+            <svg class="auth-input-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m4 7 8 6 8-6"></path></svg>
+            <input type="email" id="regEmail" required placeholder="name@example.com">
+          </div>
+        </div>
+
+        <div class="form-group auth-field-span">
+          <label for="regPassword">Password</label>
+          <div class="auth-input-wrap auth-password-wrap">
+            <svg class="auth-input-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3"></path></svg>
+            <input type="password" id="regPassword" required placeholder="••••••••">
+            <button class="auth-password-toggle" type="button" data-password-target="regPassword" aria-label="Show password" aria-pressed="false">
+              <svg class="auth-eye" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+              <svg class="auth-eye-off" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"></path><path d="M9.9 5.2A10.7 10.7 0 0 1 12 5c6.5 0 10 7 10 7a15.7 15.7 0 0 1-3.1 3.9M6.2 6.2C3.5 8 2 12 2 12s3.5 7 10 7a10.7 10.7 0 0 0 3-.4"></path></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Fields specific to Student -->
+        <div id="studentFields" class="auth-nested-fields auth-field-span">
+          <div class="form-group">
+            <label for="studentFaculty">Faculty</label>
+            <div class="auth-input-wrap">
+              <svg class="auth-input-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 10h1m4 0h1m-6 4h1m4 0h1m-5 7v-4h4v4"></path></svg>
+              <input type="text" id="studentFaculty" placeholder="e.g., FSKM">
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="course">Course</label>
+            <div class="auth-input-wrap">
+              <svg class="auth-input-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM8 8h8M8 12h8M8 16h5"></path></svg>
+              <input type="text" id="course" placeholder="e.g., CS110">
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="semester">Semester</label>
+            <div class="auth-input-wrap">
+              <svg class="auth-input-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M16 3v4M8 3v4M3 10h18"></path></svg>
+              <input type="number" id="semester" placeholder="e.g., 3">
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="class">Class</label>
+            <div class="auth-input-wrap">
+              <svg class="auth-input-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM8 8h8M8 12h8M8 16h4"></path></svg>
+              <input type="text" id="class" placeholder="e.g., RCS1103A">
+            </div>
+          </div>
+        </div>
+
+        <!-- Fields specific to Lecturer -->
+        <div id="lecturerFields" class="auth-nested-fields auth-field-span" style="display: none;">
+          <div class="form-group">
+            <label for="lecturerFaculty">Faculty</label>
+            <div class="auth-input-wrap">
+              <svg class="auth-input-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 10h1m4 0h1m-6 4h1m4 0h1m-5 7v-4h4v4"></path></svg>
+              <input type="text" id="lecturerFaculty" placeholder="e.g., FSKM">
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="department">Department</label>
+            <div class="auth-input-wrap">
+              <svg class="auth-input-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM8 8h8M8 12h8M8 16h4"></path></svg>
+              <input type="text" id="department" placeholder="e.g., Computer Science">
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary auth-submit">Register Account</button>
+        <p class="auth-switch">Already have an account? <a href="login.html">Log in</a></p>
+      </form>
+
+      <section class="auth-showcase auth-showcase-panel" aria-label="MazeProg visual showcase">
+        <div class="auth-showcase__brand">MazeProg · C++ Learning</div>
+        <div class="auth-showcase__copy">
+          <p class="auth-showcase__eyebrow">A new way to master code</p>
+          <h1>CODE. SOLVE. CONQUER.</h1>
+          <p>Turn C++ challenges into your next big win. Your maze starts here.</p>
+        </div>
+      </section>
+
+      <form class="auth-card auth-card--login auth-form-panel" id="loginForm">
+        <h2>Login</h2>
+        <p class="auth-subtitle">Enter your credentials to access MazeProg</p>
+        <div class="form-group">
+          <label for="email">Email</label>
+          <div class="auth-input-wrap">
+            <svg class="auth-input-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m4 7 8 6 8-6"></path></svg>
+            <input type="email" id="email" required placeholder="name@example.com">
+          </div>
         </div>
         <div class="form-group">
-          <label for="course">Course</label>
-          <input type="text" id="course" placeholder="e.g., CS110">
+          <label for="password">Password</label>
+          <div class="auth-input-wrap auth-password-wrap">
+            <svg class="auth-input-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3"></path></svg>
+            <input type="password" id="password" required placeholder="••••••••">
+            <button class="auth-password-toggle" type="button" data-password-target="password" aria-label="Show password" aria-pressed="false">
+              <svg class="auth-eye" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+              <svg class="auth-eye-off" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"></path><path d="M9.9 5.2A10.7 10.7 0 0 1 12 5c6.5 0 10 7 10 7a15.7 15.7 0 0 1-3.1 3.9M6.2 6.2C3.5 8 2 12 2 12s3.5 7 10 7a10.7 10.7 0 0 0 3-.4"></path></svg>
+            </button>
+          </div>
         </div>
-        <div class="form-group">
-          <label for="semester">Semester</label>
-          <input type="number" id="semester" placeholder="e.g., 3">
-        </div>
-        <div class="form-group">
-          <label for="class">Class</label>
-          <input type="text" id="class" placeholder="e.g., RCS1103A">
-        </div>
-      </div>
-
-      <!-- Fields specific to Lecturer -->
-      <div id="lecturerFields" style="display: none;">
-        <div class="form-group">
-          <label for="lecturerFaculty">Faculty</label>
-          <input type="text" id="lecturerFaculty" placeholder="e.g., FSKM">
-        </div>
-        <div class="form-group">
-          <label for="department">Department</label>
-          <input type="text" id="department" placeholder="e.g., Computer Science">
-        </div>
-      </div>
-
-      <button type="submit" class="btn btn-primary">Register Account</button>
-      <p class="auth-switch">Already have an account? <a href="login.html">Log in</a></p>
-    </form>
+        <button type="submit" class="btn btn-primary auth-submit">Log In</button>
+        <p class="auth-switch">Don't have an account? <a href="register.html">Register here</a></p>
+      </form>
+    </div>
   </div>
 
   <script type="module" src="js/auth.js"></script>
+  <script>
+    document.querySelectorAll('.auth-password-toggle').forEach((toggle) => {
+      toggle.addEventListener('click', () => {
+        const passwordInput = document.getElementById(toggle.dataset.passwordTarget);
+        const willShowPassword = passwordInput.type === 'password';
+        passwordInput.type = willShowPassword ? 'text' : 'password';
+        toggle.setAttribute('aria-pressed', String(willShowPassword));
+        toggle.setAttribute('aria-label', willShowPassword ? 'Hide password' : 'Show password');
+      });
+    });
+
+    const splitCard = document.querySelector('.auth-split-card');
+    const setAuthView = (view) => {
+      splitCard.classList.toggle('is-register', view === 'register');
+    };
+
+    document.querySelectorAll('.auth-switch a').forEach((link) => {
+      link.addEventListener('click', (event) => {
+        event.preventDefault();
+        const view = link.getAttribute('href').endsWith('register.html') ? 'register' : 'login';
+        setAuthView(view);
+      });
+    });
+  </script>
 </body>
 </html>

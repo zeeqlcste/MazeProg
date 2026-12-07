@@ -8,7 +8,17 @@
   <link rel="stylesheet" href="css/lecturer-sidebar.css">
   <script defer src="js/site-toolbar.js"></script>
   <style>
-    .analytics-page { max-width: 1380px; margin: 0 auto; padding: 24px; }
+    .analytics-page {
+      --bg-card: var(--surface-raised, #1e1d2c);
+      --border-subtle: var(--line, #3a3650);
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+    html[data-maze-theme="light"] .analytics-page {
+      --bg-card: #fff;
+      --border-subtle: #cbd5e1;
+    }
     .analytics-header, .analytics-filters { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
     .analytics-header { align-items: center; margin-bottom: 24px; }
     .analytics-filters { padding: 16px 0; border-top: 1px solid #334155; border-bottom: 1px solid #334155; margin-bottom: 20px; }
@@ -21,16 +31,20 @@
     .analytics-section h2 { font-size: 17px; margin-bottom: 12px; }
     .analytics-table-wrap { overflow-x: auto; }
     .analytics-table { width: 100%; border-collapse: collapse; min-width: 650px; text-align: left; font-size: 13px; }
-    .analytics-table th, .analytics-table td { border-bottom: 1px solid #334155; padding: 10px 12px; vertical-align: top; }
+    .analytics-table th, .analytics-table td { border-bottom: 1px solid var(--border-subtle); padding: 10px 8px; vertical-align: top; }
     .analytics-table th { color: #94a3b8; font-weight: 600; }
     .analytics-table tr.clickable-row { cursor: pointer; transition: background 0.15s; }
     .analytics-table tr.clickable-row:hover { background: rgba(51, 65, 85, 0.4); }
     .attention-text { color: #fca5a5; }
     .positive-text { color: #6ee7b7; }
-    .recommendation-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
-    .recommendation-row { border: 1px solid rgba(245, 158, 11, 0.35); border-left: 3px solid #f59e0b; border-radius: 8px; padding: 12px; background: rgba(245, 158, 11, 0.08); font-size: 13px; }
+    .recommendation-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; max-height: 300px; flex: 1 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #64748b transparent; }
+    .recommendation-list::-webkit-scrollbar, .student-progress-table-wrap::-webkit-scrollbar, .topic-performance-table-wrap::-webkit-scrollbar { width: 8px; height: 8px; }
+    .recommendation-list::-webkit-scrollbar-thumb, .student-progress-table-wrap::-webkit-scrollbar-thumb, .topic-performance-table-wrap::-webkit-scrollbar-thumb { background: #64748b; border-radius: 999px; }
+    .recommendation-list::-webkit-scrollbar-track, .student-progress-table-wrap::-webkit-scrollbar-track, .topic-performance-table-wrap::-webkit-scrollbar-track { background: transparent; }
+    .recommendation-row { display: flex; flex-direction: column; min-height: 150px; border: 1px solid rgba(245, 158, 11, 0.35); border-left: 3px solid #f59e0b; border-radius: 8px; padding: 12px; background: rgba(245, 158, 11, 0.08); font-size: 13px; }
     .recommendation-row strong { display: block; color: #f8fafc; font-size: 14px; margin-bottom: 4px; }
-    .recommendation-row .btn { margin-top: 10px; }
+    .recommendation-row > span { overflow-wrap: anywhere; }
+    .recommendation-row .btn { width: 100%; margin-top: auto; }
     .empty-state { color: #94a3b8; padding: 14px 0; font-size: 13px; }
 
     /* CHARTS CONTAINER - MATCHING THEME */
@@ -72,15 +86,67 @@
 
     /* BADGES */
     .badge-tag {
-      display: inline-block;
+      display: inline-flex;
+      align-items: center;
       padding: 2px 8px;
-      border-radius: 4px;
+      border-radius: 999px;
       font-size: 11px;
       font-weight: 600;
     }
     .badge-struggling { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
     .badge-progress { background: rgba(245, 158, 11, 0.2); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.4); }
     .badge-mastered { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.4); }
+    .signal-pill { display: inline-flex; align-items: center; padding: 2px 8px; border: 1px solid transparent; border-radius: 999px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+    .signal-needs-attention { color: #fca5a5; background: rgba(239, 68, 68, .2); border-color: rgba(239, 68, 68, .4); }
+    .signal-on-track { color: #6ee7b7; background: rgba(16, 185, 129, .2); border-color: rgba(16, 185, 129, .4); }
+    .signal-insufficient { color: #cbd5e1; background: rgba(148, 163, 184, .14); border-color: rgba(148, 163, 184, .3); }
+
+    .analytics-performance-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 20px;
+      align-items: stretch;
+    }
+    .analytics-performance-card {
+      min-width: 0;
+      margin: 0;
+      padding: 20px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+    }
+    .analytics-performance-card .analytics-table { min-width: 0; }
+    .student-progress-card { display: flex; flex-direction: column; height: 100%; }
+    .student-progress-table-wrap {
+      flex: 1 1 auto;
+      min-height: 0;
+      max-height: 680px;
+      overflow-y: auto;
+      overflow-x: auto;
+      scroll-behavior: smooth;
+      scrollbar-width: thin;
+      scrollbar-color: #64748b transparent;
+    }
+    .analytics-performance-right { display: flex; flex-direction: column; gap: 20px; height: 100%; min-height: 0; }
+    .topic-performance-card { min-width: 0; }
+    .topic-performance-table-wrap { max-height: 280px; overflow-y: auto; overflow-x: auto; scrollbar-width: thin; scrollbar-color: #64748b transparent; }
+    .student-progress-table-wrap thead,
+    .student-progress-table-wrap thead th,
+    .topic-performance-table-wrap thead,
+    .topic-performance-table-wrap thead th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: var(--bg-card);
+    }
+    .student-progress-table { min-width: 600px !important; }
+    .analytics-support-card { display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; }
+
+    @media (max-width: 1100px) {
+      .analytics-performance-grid { grid-template-columns: 1fr; }
+      .student-progress-card, .analytics-performance-right { height: auto; }
+      .analytics-support-card { flex: 0 0 auto; }
+    }
 
     /* MODAL */
     .modal {
@@ -156,6 +222,9 @@
       .analytics-table th, .analytics-table td, .game-overview-stat, .game-question-card { border-color: #9ca3af !important; }
       .analytics-table th, .analytics-table td, .game-overview-stat, .game-answer-panel, .game-choice, .game-sequence-item { background: #fff !important; }
       .analytics-table-wrap { overflow: visible !important; }
+      .student-progress-table-wrap { max-height: none !important; overflow: visible !important; }
+      .topic-performance-table-wrap { max-height: none !important; overflow: visible !important; }
+      .recommendation-list { max-height: none !important; overflow: visible !important; }
       .analytics-table { min-width: 0 !important; }
       .charts-grid-container { grid-template-columns: 1fr 1fr !important; }
       canvas { max-width: 100% !important; }
@@ -164,6 +233,7 @@
     @media (max-width: 640px) { 
       .analytics-page { padding: 16px; }
       .charts-grid-container { grid-template-columns: 1fr; }
+      .recommendation-list { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -240,56 +310,60 @@
       </div>
     </section>
 
-    <!-- Student Progress Table -->
-    <section class="analytics-section">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-        <h2 style="margin: 0;">Student progress</h2>
-        <span style="font-size: 12px; color: #94a3b8;">Click any student row to view details</span>
-      </div>
-      <div class="analytics-table-wrap">
-        <table class="analytics-table">
-          <thead>
-            <tr>
-              <th>Student</th>
-              <th>Session</th>
-              <th>Session date</th>
-              <th>Progress</th>
-              <th>Attempts</th>
-              <th>Score</th>
-              <th>Accuracy Tier</th>
-            </tr>
-          </thead>
-          <tbody id="studentProgressBody"></tbody>
-        </table>
-      </div>
-    </section>
+    <div class="analytics-performance-grid">
+      <!-- Student Progress Table -->
+      <section class="analytics-section analytics-performance-card student-progress-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px;">
+          <h2 style="margin: 0;">Student progress</h2>
+          <span style="font-size: 12px; color: #94a3b8;">Click any student row to view details</span>
+        </div>
+        <div class="analytics-table-wrap student-progress-table-wrap">
+          <table class="analytics-table student-progress-table">
+            <thead>
+              <tr>
+                <th>Student</th>
+                <th>Session</th>
+                <th>Session date</th>
+                <th>Progress</th>
+                <th>Attempts</th>
+                <th>Score</th>
+                <th>Accuracy Tier</th>
+              </tr>
+            </thead>
+            <tbody id="studentProgressBody"></tbody>
+          </table>
+        </div>
+      </section>
 
-    <!-- Topic Performance Table -->
-    <section class="analytics-section">
-      <h2>Topic performance breakdown</h2>
-      <div class="analytics-table-wrap">
-        <table class="analytics-table">
-          <thead>
-            <tr>
-              <th>C++ topic</th>
-              <th>Attempts</th>
-              <th>Correct</th>
-              <th>Incorrect</th>
-              <th>Accuracy</th>
-              <th>Signal</th>
-            </tr>
-          </thead>
-          <tbody id="topicPerformanceBody"></tbody>
-        </table>
-      </div>
-    </section>
+      <div class="analytics-performance-right">
+        <!-- Topic Performance Table -->
+        <section class="analytics-section analytics-performance-card topic-performance-card">
+          <h2>Topic performance breakdown</h2>
+          <div class="analytics-table-wrap topic-performance-table-wrap">
+            <table class="analytics-table">
+              <thead>
+                <tr>
+                  <th>C++ topic</th>
+                  <th>Attempts</th>
+                  <th>Correct</th>
+                  <th>Incorrect</th>
+                  <th>Accuracy</th>
+                  <th>Signal</th>
+                </tr>
+              </thead>
+              <tbody id="topicPerformanceBody"></tbody>
+            </table>
+          </div>
+        </section>
 
-    <!-- Student support overview -->
-    <section class="analytics-section">
-      <h2>Students who may need support</h2>
-      <p class="empty-state" style="margin-top: -6px;">Based on game accuracy and repeated mistakes by topic. Select a student to inspect their full game outcome.</p>
-      <div id="recommendations" class="recommendation-list"></div>
-    </section>
+        <!-- Student support overview -->
+        <section class="analytics-section analytics-performance-card analytics-support-card">
+          <h2>Students who may need support</h2>
+          <p class="empty-state" style="margin-top: -6px;">Based on game accuracy and repeated mistakes by topic. Select a student to inspect their full game outcome.</p>
+          <div id="recommendations" class="recommendation-list"></div>
+        </section>
+      </div>
+    </div>
 
     <!-- Topic Detail Popup Modal -->
     <div id="topicDetailModal" class="modal" style="display: none;">

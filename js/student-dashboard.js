@@ -26,6 +26,13 @@ const recommendedReason = document.getElementById('recommendedReason');
 const recommendedPracticeBtn = document.getElementById('recommendedPracticeBtn');
 const classLeaderboardBody = document.getElementById('classLeaderboardBody');
 
+const dashboardPinFromUrl = new URLSearchParams(window.location.search).get('pin');
+if (dashboardPinFromUrl) sessionStorage.setItem('pendingJoinPin', dashboardPinFromUrl);
+const getLoginRedirectUrl = () => {
+  const pendingPin = sessionStorage.getItem('pendingJoinPin');
+  return pendingPin ? `login.html?pin=${encodeURIComponent(pendingPin)}` : 'login.html';
+};
+
 const userString = localStorage.getItem('loggedInUser');
 let currentUser = null;
 let currentUserId = '';
@@ -44,7 +51,7 @@ if (userString) {
   if (!userId) {
     alert('Your session is invalid. Please log in again.');
     localStorage.removeItem('loggedInUser');
-    window.location.href = 'login.html';
+    window.location.href = getLoginRedirectUrl();
   }
 
   const displayName = currentUser.name || currentUser.username || currentUser.email || 'Student';
@@ -57,7 +64,7 @@ if (userString) {
   }
 } else {
   alert('Please log in to continue.');
-  window.location.href = 'login.html';
+  window.location.href = getLoginRedirectUrl();
 }
 
 if (profileBtn) {
@@ -113,6 +120,19 @@ if (joinSessionBtn) {
       alert(`Could not join the session: ${error.message}`);
     }
   });
+}
+
+const dashboardPendingPin = sessionStorage.getItem('pendingJoinPin');
+if (
+  currentUser?.role === 'student'
+  && currentUserId
+  && dashboardPendingPin
+  && sessionPinInput
+  && joinSessionBtn
+) {
+  sessionPinInput.value = dashboardPendingPin;
+  sessionStorage.removeItem('pendingJoinPin');
+  joinSessionBtn.click();
 }
 
 if (topicProgressTab && questionHistoryTab) {
@@ -354,11 +374,32 @@ function renderTopicMastery(rows) {
     const row = document.createElement('div');
     row.className = 'topic-mastery-row';
     const title = document.createElement('strong');
+    title.className = 'topic-mastery-title';
     title.textContent = item.topic;
     const details = document.createElement('span');
     details.className = 'mastery-state';
     details.textContent = `${item.status} · ${Math.round(item.accuracy * 100)}% accuracy · ${item.attempts} questions`;
-    row.append(title, details);
+
+    const progress = document.createElement('div');
+    progress.className = 'topic-mastery-details';
+    progress.append(title, details);
+
+    const percentage = Math.round(Math.max(0, Math.min(1, item.accuracy)) * 100);
+    const progressBar = document.createElement('div');
+    progressBar.className = 'topic-progress-track';
+    progressBar.setAttribute('role', 'progressbar');
+    progressBar.setAttribute('aria-valuemin', '0');
+    progressBar.setAttribute('aria-valuemax', '100');
+    progressBar.setAttribute('aria-valuenow', String(percentage));
+    progressBar.setAttribute('aria-label', `${item.topic} accuracy`);
+    const progressFill = document.createElement('div');
+    const colorClass = item.accuracy < 0.5 ? 'is-low'
+      : item.accuracy < 0.75 ? 'is-mid' : 'is-high';
+    progressFill.className = `topic-progress-fill ${colorClass}`;
+    progressFill.style.width = `${percentage}%`;
+    progressBar.appendChild(progressFill);
+
+    row.append(progress, progressBar);
     topicMasteryList.appendChild(row);
   });
 }

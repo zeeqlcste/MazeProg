@@ -36,7 +36,6 @@ studentFilter.addEventListener('change', renderAnalytics);
 });
 exportCsvBtn?.addEventListener('click', exportSessionReportCsv);
 printReportBtn?.addEventListener('click', () => window.print());
-
 onValue(ref(database, 'GAME_SESSIONS'), (snapshot) => {
   sessionsData = snapshot.val() || {};
   renderAnalytics();
@@ -380,7 +379,10 @@ function renderMasteryPieChart(rows) {
 /* ================= STUDENT PROGRESS LIST ================= */
 function renderStudentProgress(rows) {
   studentProgressBody.replaceChildren();
-  if (!rows.length) return appendEmptyRow(studentProgressBody, 7, 'No student progress matches these filters.');
+  if (!rows.length) {
+    appendEmptyRow(studentProgressBody, 7, 'No student progress matches these filters.');
+    return;
+  }
 
   rows.forEach((row) => {
     const progress = row.progress;
@@ -458,7 +460,17 @@ function renderTopics(rows) {
     appendCell(tr, topic.wrong);
     appendCell(tr, `${Math.round(topic.accuracy * 100)}%`);
     const signal = topic.attempts < 3 ? 'Insufficient data' : topic.accuracy < 0.6 ? 'Needs attention' : 'On track';
-    appendCell(tr, signal, topic.attempts >= 3 && topic.accuracy < 0.6 ? 'attention-text' : 'positive-text');
+    const signalClass = signal === 'Needs attention'
+      ? 'signal-needs-attention'
+      : signal === 'On track'
+        ? 'signal-on-track'
+        : 'signal-insufficient';
+    const signalCell = document.createElement('td');
+    const signalPill = document.createElement('span');
+    signalPill.className = `signal-pill ${signalClass}`;
+    signalPill.textContent = signal;
+    signalCell.appendChild(signalPill);
+    tr.appendChild(signalCell);
     topicPerformanceBody.appendChild(tr);
   });
 }

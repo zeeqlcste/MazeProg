@@ -17,6 +17,17 @@
     .progress-table th { color: #94a3b8; font-weight: 600; }
     .progress-attention { color: #fca5a5; }
     .progress-ok { color: #6ee7b7; }
+    .dashboard-layout > .card-grid .dash-card { border: 1px solid transparent; transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease; }
+    .dashboard-layout > .card-grid .dash-card:hover { transform: translateY(-2px); border-color: rgba(56, 189, 248, 0.48); box-shadow: 0 12px 30px rgba(2, 132, 199, 0.16), 0 0 18px rgba(56, 189, 248, 0.1); }
+    .progress-student-identity { display: flex; align-items: center; gap: 10px; min-height: 34px; }
+    .progress-student-avatar, .progress-student-initial { flex: 0 0 34px; width: 34px; height: 34px; border: 1px solid rgba(125, 211, 252, 0.55); border-radius: 50%; }
+    .progress-student-avatar { object-fit: cover; background: #0f172a; }
+    .progress-student-avatar[hidden], .progress-student-initial[hidden] { display: none; }
+    .progress-student-initial { display: grid; place-items: center; background: linear-gradient(145deg, #164e63, #1e293b); color: #bae6fd; font-size: 13px; font-weight: 800; text-transform: uppercase; }
+    .progress-topic-pill { display: inline-flex; align-items: center; max-width: 100%; padding: 5px 10px; border: 1px solid transparent; border-radius: 999px; font-size: 11px; font-weight: 700; line-height: 1.4; }
+    .progress-topic-pill--attention { border-color: rgba(248, 113, 113, 0.3); background: rgba(127, 29, 29, 0.28); color: #fecaca; }
+    .progress-topic-pill--ok { border-color: rgba(52, 211, 153, 0.28); background: rgba(6, 78, 59, 0.28); color: #a7f3d0; }
+    .progress-topic-pill--neutral { border-color: rgba(148, 163, 184, 0.24); background: rgba(51, 65, 85, 0.35); color: #cbd5e1; }
     .profile-nav-btn { display: flex; align-items: center; gap: 10px; cursor: pointer; padding: 6px 14px; border-radius: 20px; background: #1e293b; border: 1px solid #334155; transition: all 0.2s ease; }
     .profile-nav-btn:hover { background: #334155; border-color: #3b82f6; }
     .profile-avatar-img, .profile-avatar-fallback { width: 32px; height: 32px; border-radius: 50%; border: 2px solid #3b82f6; }
@@ -78,6 +89,104 @@
           <tbody id="progressStudentsBody"><tr><td colspan="5">Loading student progress...</td></tr></tbody>
         </table>
       </div>
+      <script type="module">
+        import { database } from "./js/firebase-config.js";
+        import { onValue, ref } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+        const progressBody = document.getElementById("progressStudentsBody");
+        const profilesByName = new Map();
+
+        function normalizeStudentName(name) {
+          return String(name || "").trim().toLocaleLowerCase();
+        }
+
+        function decorateStudentRows() {
+          progressBody.querySelectorAll("tr").forEach((row) => {
+            if (row.cells.length < 5) return;
+
+            const studentCell = row.cells[0];
+            let identity = studentCell.querySelector(".progress-student-identity");
+            let name;
+
+            if (!identity) {
+              name = studentCell.textContent.trim();
+              if (!name) return;
+              identity = document.createElement("span");
+              identity.className = "progress-student-identity";
+              const avatar = document.createElement("img");
+              avatar.className = "progress-student-avatar";
+              avatar.alt = "";
+              avatar.hidden = true;
+              const initial = document.createElement("span");
+              initial.className = "progress-student-initial";
+              initial.setAttribute("aria-hidden", "true");
+              const nameText = document.createElement("span");
+              nameText.className = "progress-student-name";
+              nameText.textContent = name;
+              identity.append(avatar, initial, nameText);
+              studentCell.replaceChildren(identity);
+            } else {
+              name = identity.querySelector(".progress-student-name")?.textContent || "";
+            }
+
+            const profile = profilesByName.get(normalizeStudentName(name));
+            const avatar = identity.querySelector(".progress-student-avatar");
+            const initial = identity.querySelector(".progress-student-initial");
+            const imageUrl = /^(https:|data:image\/)/i.test(profile?.profile_picture || "")
+              ? profile.profile_picture
+              : "";
+
+            const initialText = Array.from(name.trim())[0]?.toLocaleUpperCase() || "?";
+            if (initial.textContent !== initialText) initial.textContent = initialText;
+            if (imageUrl && avatar.dataset.profileUrl !== imageUrl) {
+              avatar.dataset.profileUrl = imageUrl;
+              avatar.hidden = false;
+              initial.hidden = true;
+              avatar.onerror = () => {
+                avatar.hidden = true;
+                initial.hidden = false;
+              };
+              avatar.src = imageUrl;
+            } else if (!imageUrl) {
+              avatar.hidden = true;
+              initial.hidden = false;
+              delete avatar.dataset.profileUrl;
+            }
+
+            const topicCell = row.cells[4];
+            const topicText = topicCell.textContent.trim();
+            const pillClass = topicCell.classList.contains("progress-attention")
+              ? "progress-topic-pill progress-topic-pill--attention"
+              : topicCell.classList.contains("progress-ok") && topicText === "No topic flagged"
+                ? "progress-topic-pill progress-topic-pill--ok"
+                : "progress-topic-pill progress-topic-pill--neutral";
+            let pill = topicCell.querySelector(".progress-topic-pill");
+            if (!pill) {
+              pill = document.createElement("span");
+              topicCell.replaceChildren(pill);
+            }
+            if (pill.className !== pillClass) pill.className = pillClass;
+            if (pill.textContent !== topicText) pill.textContent = topicText;
+          });
+        }
+
+        const observer = new MutationObserver(decorateStudentRows);
+        observer.observe(progressBody, { childList: true, subtree: true, characterData: true });
+        decorateStudentRows();
+
+        onValue(ref(database, "USER"), (snapshot) => {
+          profilesByName.clear();
+          Object.values(snapshot.val() || {}).forEach((profile) => {
+            const name = normalizeStudentName(profile?.name || profile?.username);
+            if (name && (!profilesByName.has(name) || profile.profile_picture)) {
+              profilesByName.set(name, profile);
+            }
+          });
+          decorateStudentRows();
+        }, (error) => {
+          console.error("Unable to load student profile photos:", error);
+        });
+      </script>
     </section>
   </div>
 

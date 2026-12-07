@@ -1,6 +1,17 @@
 import { database } from "./firebase-config.js";
 import { ref, get, set, child } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
 
+const joinPinFromUrl = new URLSearchParams(window.location.search).get('pin');
+const pendingJoinNotice = document.getElementById('pendingJoinNotice');
+if (joinPinFromUrl) {
+  sessionStorage.setItem('pendingJoinPin', joinPinFromUrl);
+}
+const pendingJoinPin = joinPinFromUrl || sessionStorage.getItem('pendingJoinPin');
+if (pendingJoinPin && pendingJoinNotice) {
+  pendingJoinNotice.textContent = `Joining Session PIN: ${pendingJoinPin}`;
+  pendingJoinNotice.hidden = false;
+}
+
 // 1. TUKAR TAMPILAN FIELD STUDENT / LECTURER (REGISTER)
 const roleSelect = document.getElementById('role');
 const studentFields = document.getElementById('studentFields');
@@ -98,9 +109,13 @@ if (loginForm) {
 
           alert('Log masuk berjaya!');
           if (authenticatedUser.role === 'lecturer') {
+            sessionStorage.removeItem('pendingJoinPin');
             window.location.href = 'lecturer-dashboard.html'; // Atau create-game-session.html
           } else {
-            window.location.href = 'student-dashboard.html';
+            const pendingPin = sessionStorage.getItem('pendingJoinPin');
+            window.location.href = pendingPin
+              ? `student-dashboard.html?pin=${encodeURIComponent(pendingPin)}`
+              : 'student-dashboard.html';
           }
         } else {
           alert('E-mel atau kata laluan tidak sah.');

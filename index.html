@@ -6,6 +6,16 @@
   <title>MazeProg System - Master C++ Through Gamification</title>
   <link rel="stylesheet" href="css/landingpage.css">
   <script defer src="js/site-toolbar.js"></script>
+  <script>
+    (() => {
+      const joinPin = new URLSearchParams(window.location.search).get('pin');
+      if (joinPin) {
+        const loginUrl = new URL('login.html', window.location.href);
+        loginUrl.searchParams.set('pin', joinPin);
+        window.location.replace(loginUrl.href);
+      }
+    })();
+  </script>
 </head>
 <body>
   <!-- NAVBAR -->

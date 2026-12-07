@@ -8,64 +8,158 @@
   <link rel="stylesheet" href="css/lecturer-sidebar.css">
   <script defer src="js/site-toolbar.js"></script>
   <style>
-    * { box-sizing: border-box; }
-    body { background: #090d16; color: #fff; min-height: 100vh; display: grid; place-items: center; padding: 20px; }
-    .profile-panel { width: 100%; max-width: 620px; background: #111827; border: 1px solid #334155; border-radius: 10px; padding: 28px; }
-    .profile-heading { margin: 0 0 22px; text-align: center; font-size: 21px; }
-    .avatar-picker { width: 112px; height: 112px; position: relative; margin: 0 auto 22px; cursor: pointer; }
-    .avatar-picker img, .avatar-initials { width: 100%; height: 100%; border-radius: 50%; border: 2px solid #38bdf8; object-fit: cover; background: #030712; }
-    .avatar-picker img[hidden], .avatar-initials[hidden] { display: none; }
-    .avatar-initials { display: grid; place-items: center; color: #bae6fd; font-size: 34px; font-weight: 700; }
-    .avatar-overlay { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 50%; background: rgba(0, 0, 0, 0.65); opacity: 0; transition: opacity 0.2s; font-size: 12px; text-align: center; }
-    .avatar-picker:hover .avatar-overlay, .avatar-picker:focus-within .avatar-overlay { opacity: 1; }
-    .profile-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-    .profile-field { display: grid; gap: 6px; }
-    .profile-field label { color: #aebaca; font-size: 12px; }
-    .profile-field input { width: 100%; min-height: 40px; border: 1px solid #475569; border-radius: 5px; padding: 9px 10px; background: #030712; color: #f8fafc; }
-    .profile-field input:disabled { opacity: 0.6; }
-    .profile-actions { display: grid; gap: 9px; margin-top: 22px; }
-    .profile-actions button { min-height: 42px; cursor: pointer; }
-    .profile-save { border: 0; border-radius: 5px; background: #0284c7; color: white; font-weight: 700; }
-    .profile-back { border: 1px solid #475569; border-radius: 5px; background: transparent; color: #e2e8f0; }
-    .profile-logout { border: 1px solid #7f1d1d; border-radius: 5px; background: transparent; color: #fca5a5; }
-    #profileStatus { min-height: 20px; margin-top: 12px; color: #94a3b8; text-align: center; font-size: 13px; }
-    @media (max-width: 560px) { .profile-panel { padding: 20px; } .profile-grid { grid-template-columns: 1fr; } }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+    body.lecturer-profile-page {
+      --profile-control-bg: #030712;
+      --profile-control-text: #f8fafc;
+      --profile-control-border: #1f2937;
+      --profile-label: #9ca3af;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    html[data-maze-theme="light"] body.lecturer-profile-page {
+      --profile-control-bg: #fff;
+      --profile-control-text: #1e293b;
+      --profile-control-border: #cbd5e1;
+      --profile-label: #64748b;
+    }
+
+    body.lecturer-profile-page .profile-card {
+      width: 100%;
+      max-width: 550px;
+      padding: 28px;
+      border-radius: 16px;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, .5);
+    }
+
+    .header-title {
+      margin-bottom: 20px;
+      color: #f3f4f6;
+      font-size: 20px;
+      font-weight: 700;
+      text-align: center;
+      text-transform: uppercase;
+    }
+
+    .avatar-wrapper {
+      position: relative;
+      display: block;
+      width: 120px;
+      height: 120px;
+      margin: 0 auto;
+      margin-bottom: 20px;
+      overflow: hidden;
+      border-radius: 50%;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .avatar-img, .avatar-initials {
+      width: 100%;
+      height: 100%;
+      border: 3px solid #c084fc;
+      border-radius: 50%;
+      background: var(--profile-control-bg);
+      object-fit: cover;
+      box-shadow: 0 0 18px rgba(192, 132, 252, .35);
+      transition: transform .2s, border-color .2s;
+    }
+
+    .avatar-img[hidden], .avatar-initials[hidden] { display: none; }
+    .avatar-initials { display: grid; place-items: center; color: var(--profile-control-text); font-size: 34px; font-weight: 700; }
+    body.lecturer-profile-page .avatar-wrapper .avatar-img,
+    body.lecturer-profile-page .avatar-wrapper .avatar-initials {
+      border-color: #c084fc;
+      box-shadow: 0 0 18px rgba(192, 132, 252, .35);
+    }
+
+    .avatar-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+      color: #fff;
+      background: rgba(0, 0, 0, .6);
+      border-radius: 50%;
+      font-size: 11px;
+      text-align: center;
+      opacity: 0;
+      transition: opacity .2s;
+    }
+
+    .avatar-wrapper:hover .avatar-overlay,
+    .avatar-wrapper:focus-within .avatar-overlay,
+    .avatar-wrapper.dragover .avatar-overlay { opacity: 1; }
+    body.lecturer-profile-page .avatar-wrapper.dragover .avatar-img { border-color: #10b981; transform: scale(1.05); }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .form-group { margin-bottom: 12px; text-align: left; }
+    .form-group label { display: block; margin-bottom: 4px; color: var(--profile-label); font-size: 12px; font-weight: 500; }
+    .form-control {
+      width: 100%;
+      padding: 10px;
+      color: var(--profile-control-text);
+      background: var(--profile-control-bg);
+      border: 1px solid var(--profile-control-border);
+      border-radius: 8px;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .form-control:focus { border-color: #3b82f6; box-shadow: 0 0 6px rgba(59, 130, 246, .3); }
+    .form-control:disabled { opacity: .5; cursor: not-allowed; }
+    .profile-actions { display: grid; gap: 9px; margin-top: 10px; }
+    .profile-actions button { width: 100%; min-height: 42px; cursor: pointer; }
+    .btn-save { border: 0; border-radius: 8px; background: #10b981; color: #fff; font-size: 14px; font-weight: 700; }
+    .btn-save:hover { background: #059669; }
+    .profile-back { border: 1px solid var(--profile-control-border); border-radius: 8px; background: transparent; color: var(--profile-control-text); }
+    #profileStatus { min-height: 20px; margin-top: 12px; color: var(--profile-label); text-align: center; font-size: 13px; }
+
+    @media (max-width: 620px) {
+      body.lecturer-profile-page .profile-card { padding: 22px 16px; }
+      .form-grid { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body class="lecturer-page lecturer-profile-page">
-  <main class="profile-panel">
-    <a class="site-brand site-brand--compact" href="lecturer-dashboard.html" aria-label="MazeProg lecturer dashboard"><img src="assets/mazeprog-logo.png" alt="MazeProg"></a>
-    <h1 class="profile-heading">Lecturer Profile</h1>
+  <main class="profile-card">
+    <h1 class="header-title">Lecturer Profile</h1>
 
-    <label class="avatar-picker" for="profileImageInput" title="Change profile photo">
-      <img id="profileImagePreview" alt="Profile photo" hidden>
+    <label class="avatar-wrapper avatar-picker" id="avatarDropZone" for="profileImageInput" title="Click or drag an image here">
+      <img id="profileImagePreview" class="avatar-img" alt="Profile photo" hidden>
       <span id="profileInitials" class="avatar-initials">L</span>
-      <span class="avatar-overlay">Change photo</span>
+      <span class="avatar-overlay"><span>📷 Click or drag an image</span></span>
     </label>
     <input id="profileImageInput" type="file" accept="image/*" hidden>
 
     <form id="lecturerProfileForm">
-      <div class="profile-grid">
-        <div class="profile-field">
+      <div class="form-grid">
+        <div class="form-group">
           <label for="lecturerName">Full name</label>
-          <input id="lecturerName" type="text" required autocomplete="name">
+          <input class="form-control" id="lecturerName" type="text" required autocomplete="name">
         </div>
-        <div class="profile-field">
+        <div class="form-group">
           <label for="lecturerEmail">Email (read-only)</label>
-          <input id="lecturerEmail" type="email" disabled>
+          <input class="form-control" id="lecturerEmail" type="email" disabled>
         </div>
-        <div class="profile-field">
+        <div class="form-group">
           <label for="lecturerFaculty">Faculty</label>
-          <input id="lecturerFaculty" type="text" autocomplete="organization">
+          <input class="form-control" id="lecturerFaculty" type="text" autocomplete="organization">
         </div>
-        <div class="profile-field">
+        <div class="form-group">
           <label for="lecturerDepartment">Department</label>
-          <input id="lecturerDepartment" type="text">
+          <input class="form-control" id="lecturerDepartment" type="text">
         </div>
       </div>
 
       <div class="profile-actions">
-        <button class="profile-save" type="submit">Save profile</button>
+        <button class="btn-save" type="submit">Save Profile Changes</button>
         <button class="profile-back" id="backToLecturerDashboard" type="button">Back to dashboard</button>
       </div>
       <p id="profileStatus" role="status" aria-live="polite"></p>
