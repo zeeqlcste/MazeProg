@@ -1,5 +1,12 @@
 import { playGameSound } from "../game-audio.js";
 
+function normalizeCppCode(str) {
+  return String(str ?? '')
+    .trim()
+    .replace(/\s+/g, ' ')
+    .replace(/\s*([=+\-*\/;(){}<>])\s*/g, '$1');
+}
+
 export function renderBugSniper(container, qData, onSubmit) {
   const snippet = qData.code_snippet || "";
   const targetLine = Number(qData.bug_line) || 1;
@@ -71,7 +78,8 @@ export function renderBugSniper(container, qData, onSubmit) {
   submitBtn.onclick = () => {
     const userFix = fixInput.value.trim();
     // Semak sama ada baris betul DAN jawapan pembetulan betul
-    const isCorrect = (selectedLine === targetLine) && (userFix === correctFix.trim());
+    const isCorrect = (selectedLine === targetLine)
+      && (normalizeCppCode(userFix) === normalizeCppCode(correctFix));
     onSubmit(isCorrect, undefined, undefined, {
       submittedAnswer: `Line ${selectedLine}: ${userFix}`,
       selectedLine

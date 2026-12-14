@@ -85,7 +85,8 @@
     .progress-tab { padding: 9px 11px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--text-secondary); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
     .progress-tab[aria-selected="true"] { border-bottom-color: #a855f7; color: var(--text-primary); }
     .topic-progress-panel > p, #questionHistoryPanel > p { margin: 0 0 12px; color: var(--text-secondary); font-size: 13px; line-height: 1.5; }
-    .topic-mastery-list, .question-history-list { display: grid; max-height: 380px; gap: 10px; overflow-y: auto; padding: 1px 5px 1px 1px; scrollbar-width: thin; scrollbar-color: #64748b transparent; }
+    .topic-mastery-list { display: grid; max-height: 380px; gap: 10px; overflow-y: auto; padding: 1px 5px 1px 1px; scrollbar-width: thin; scrollbar-color: #64748b transparent; }
+    .question-history-list { display: grid; align-content: start; gap: 10px; padding: 1px 5px 1px 1px; }
     .topic-mastery-row, .question-history-card, .history-session-card { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; padding: 14px; background: var(--bg-subcard); border: 1px solid var(--border-subtle); border-radius: 10px; }
     .topic-mastery-row { display: grid; gap: 9px; }
     .topic-mastery-details { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
@@ -121,6 +122,15 @@
     .history-revision .drag-item, .history-revision .drag-block { color: var(--text-primary); }
     .history-revision .drag-item { margin-bottom: 6px; }
     .history-revision .code-line { font-family: monospace; }
+    .history-revision :is(img, canvas, video) { display: block; width: auto; height: auto; max-width: 100%; max-height: 280px; object-fit: contain; }
+    .history-revision .catch-arena { position: relative; width: min(100%, 500px) !important; height: 260px !important; max-height: 260px; overflow: hidden !important; margin: 0 auto 12px; }
+    .history-revision .catch-item { position: absolute; z-index: 2; display: block; width: 104px; height: 62px; padding: 0; border: 0; background: transparent; box-shadow: none; pointer-events: none; }
+    .history-revision .catch-sprite { position: absolute; inset: 0; display: grid; place-items: center; }
+    .history-revision .catch-sprite svg { display: block; width: 100%; height: 100%; overflow: visible; }
+    .history-revision .catch-answer { position: absolute; top: 50%; left: 50%; z-index: 1; display: block; width: max-content; min-height: 0; padding: 2px 8px; border-radius: 999px; background: #fff; color: #000; font: 700 15px/1.15 'Fira Code', 'JetBrains Mono', monospace; letter-spacing: .3px; text-align: center; transform: translate(-50%, -50%); white-space: nowrap; }
+    .history-revision .catch-basket { position: absolute; z-index: 3; bottom: 8px; display: grid; width: 64px; height: 31px; place-items: center; border: 0; background: transparent; box-shadow: none; pointer-events: none; }
+    .history-revision .catch-basket > svg { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; overflow: visible; }
+    .history-revision .code-editor-box { max-width: 100%; max-height: 280px; overflow: auto; }
     .student-dashboard .empty-state-link { color: #7dd3fc; text-decoration: none; font-weight: 600; }
     .student-dashboard .empty-state-link:hover { text-decoration: underline; }
     .student-dashboard-card, .student-summary-card, .topic-mastery-row, .question-history-card, .history-session-card { box-shadow: 0 10px 28px rgba(15, 23, 42, .08); }
