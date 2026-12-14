@@ -91,6 +91,11 @@ if (joinSessionBtn) {
       if (snapshot.exists()) {
         const sessionData = snapshot.val();
 
+        if (sessionData.removed_players?.[userId]) {
+          alert('You have been removed from this session and cannot rejoin with this PIN.');
+          return;
+        }
+
         if (sessionData.status === 'ENDED') {
           alert('This game session has ended.');
           return;

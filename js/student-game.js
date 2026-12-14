@@ -149,6 +149,7 @@ updateSoundToggle();
 leaderboardContinueBtn.addEventListener('click', advanceAfterLeaderboard);
 
 // LISTEN DB
+let sessionAccessRevoked = false;
 const sessionRef = ref(database, `GAME_SESSIONS/${currentPin}`);
 onValue(sessionRef, async (snapshot) => {
   if (!snapshot.exists()) {
@@ -159,6 +160,17 @@ onValue(sessionRef, async (snapshot) => {
   }
 
   const sessionData = snapshot.val();
+  if (sessionAccessRevoked) return;
+  if (sessionData.removed_players?.[userId] || !sessionData.players?.[userId]) {
+    sessionAccessRevoked = true;
+    stopQuestionTimer();
+    stopCurrentMechanism();
+    stopThemeMusic();
+    alert('You have been removed from this session.');
+    window.location.href = 'student-dashboard.html';
+    return;
+  }
+
   applyGameTheme(sessionData.theme);
   if (sessionData.status === 'ENDED') stopThemeMusic();
   renderLiveRanking(sessionData.players || {}, sessionData.status);

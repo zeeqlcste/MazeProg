@@ -57,6 +57,8 @@ if (userString) {
   window.location.href = "login.html";
 }
 
+const sessionUserId = currentUserId || currentUser?.user_id || currentUser?.uid || currentUser?.id || '';
+
 // 3. LISTEN DATA SESI DARI FIREBASE REALTIME
 const sessionRef = ref(database, `GAME_SESSIONS/${currentPin}`);
 
@@ -68,6 +70,12 @@ onValue(sessionRef, (snapshot) => {
   }
 
   const sessionData = snapshot.val();
+
+  if (sessionData.removed_players?.[sessionUserId] || !sessionData.players?.[sessionUserId]) {
+    alert('You have been removed from this session.');
+    window.location.href = 'student-dashboard.html';
+    return;
+  }
 
   if (displayTitle) displayTitle.textContent = sessionData.session_title || "Untitled Session";
   if (displayTheme) displayTheme.textContent = (sessionData.theme || "Standard").toUpperCase();

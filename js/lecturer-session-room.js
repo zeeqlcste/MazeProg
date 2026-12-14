@@ -1,5 +1,5 @@
 import { database } from "./firebase-config.js";
-import { ref, onValue, update } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+import { ref, onValue, update, get } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
 import { getBadgeById, BADGE_TIERS } from "./badge-system.js";
 
 // Get PIN from URL Parameter (e.g. lecturer-session-room.html?pin=123456)
@@ -10,6 +10,19 @@ if (!currentPin) {
   alert("No Game PIN provided!");
   window.location.href = 'create-game-session.html';
 }
+
+function getLocalLecturerId() {
+  try {
+    const storedUser = localStorage.getItem('loggedInUser');
+    const user = storedUser ? JSON.parse(storedUser) : null;
+    return String(user?.user_id || '');
+  } catch (error) {
+    console.error('Unable to read the lecturer session:', error);
+    return '';
+  }
+}
+
+const currentLecturerId = getLocalLecturerId();
 
 // DOM Elements
 const lobbyPinDisplay = document.getElementById('lobbyPinDisplay');
@@ -175,6 +188,7 @@ onValue(sessionRef, (snapshot) => {
   // Tukar paparan lobby / leaderboard mengikut status sesi
   const sessionStatus = currentSessionData.status || 'WAITING';
   toggleGameView(isInGameStatus(sessionStatus));
+  if (hasLoadedPlayersSnapshot && !gameStarted) renderLobbyPlayers(currentPlayers);
 
   // Jika DB sudah ada custom_questions (soalan yang diedit/delete/reorder), utamakan data tersebut
   if (currentSessionData.custom_questions && currentSessionData.custom_questions.length > 0) {
@@ -447,11 +461,26 @@ onValue(playersRef, (snapshot) => {
     return;
   }
 
+  renderLobbyPlayers(players);
+});
+
+function canManageSessionPlayers() {
+  return Boolean(
+    currentLecturerId
+    && currentSessionData.owner_id
+    && String(currentSessionData.owner_id) === currentLecturerId
+  );
+}
+
+function renderLobbyPlayers(players) {
   if (!playersList) return;
   playersList.innerHTML = '';
-  if (pKeys.length) {
-    pKeys.forEach((key) => {
-      const p = safePlayerRecord(players[key]);
+  const playerRecords = safePlayerRecord(players);
+  const playerKeys = Object.keys(playerRecords);
+  if (playerKeys.length) {
+    playerKeys.forEach((key) => {
+      const p = safePlayerRecord(playerRecords[key]);
+      const participantName = String(p.name || key);
       const pBadge = document.createElement('div');
       pBadge.className = 'session-player-chip';
       pBadge.style.cssText = "display:flex; align-items:center; gap:7px; flex-wrap:wrap; background: #0f172a; border: 1px solid #38bdf8; color: #fff; padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: bold;";
@@ -462,15 +491,66 @@ onValue(playersRef, (snapshot) => {
         .find((value) => typeof value === 'string' && value.trim()) || '';
       avatar.src = /^(https:|data:image\/)/i.test(profilePicture) ? profilePicture : 'assets/mazeprog-logo.png';
       const playerName = document.createElement('span');
-      playerName.textContent = `🎮 ${p.name || key}`;
+      playerName.textContent = `🎮 ${participantName}`;
       pBadge.append(avatar, playerName);
+      if (canManageSessionPlayers()) {
+        const removeButton = document.createElement('button');
+        removeButton.className = 'session-player-remove';
+        removeButton.type = 'button';
+        removeButton.title = `Remove ${participantName} from session`;
+        removeButton.setAttribute('aria-label', `Remove ${participantName} from session`);
+        removeButton.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h12m0 0-5-5m5 5-5 5M20 5v14"/></svg>';
+        removeButton.addEventListener('click', async (event) => {
+          event.stopPropagation();
+          if (!canManageSessionPlayers()) {
+            alert('Only the lecturer who owns this session can remove participants.');
+            return;
+          }
+          if (!window.confirm(`Remove ${participantName} from session?`)) return;
+
+          removeButton.disabled = true;
+          try {
+            await removeSessionPlayer(key);
+          } catch (error) {
+            console.error(`Unable to remove ${participantName} from session ${currentPin}:`, error);
+            alert(`Unable to remove ${participantName} from the session. Please try again.`);
+            removeButton.disabled = false;
+          }
+        });
+        pBadge.appendChild(removeButton);
+      }
       appendEquippedBadges(pBadge, p.showcase_badges, p.badge_progress);
       playersList.appendChild(pBadge);
     });
   } else {
     playersList.innerHTML = '<p style="color: #64748b; font-size: 13px;">Waiting for students to join...</p>';
   }
-});
+}
+
+async function removeSessionPlayer(playerId) {
+  if (!canManageSessionPlayers()) {
+    throw new Error('The active lecturer does not own this session.');
+  }
+
+  const misconceptionSnapshot = await get(ref(database, 'MISCONCEPTION_LOGS'));
+  const misconceptionLogs = misconceptionSnapshot.val() || {};
+  const updates = {
+    [`GAME_SESSIONS/${currentPin}/players/${playerId}`]: null,
+    [`GAME_SESSIONS/${currentPin}/removed_players/${playerId}`]: true,
+    [`PLAYER_PROGRESS/${playerId}/sessions/${currentPin}`]: null
+  };
+
+  Object.entries(misconceptionLogs).forEach(([logId, log]) => {
+    if (
+      String(log?.session_pin) === String(currentPin)
+      && String(log?.user_id) === String(playerId)
+    ) {
+      updates[`MISCONCEPTION_LOGS/${logId}`] = null;
+    }
+  });
+
+  await update(ref(database), updates);
+}
 
 function appendEquippedBadges(container, badgeIds, badgeProgress) {
   if (!container || !Array.isArray(badgeIds) || !badgeIds.length) return;

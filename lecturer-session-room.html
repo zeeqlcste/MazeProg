@@ -71,6 +71,11 @@
     .equipped-badge.tier-platinum { border-color: #67e8f9; color: var(--text-primary); }
     .player-identity { display: inline-flex; align-items: center; gap: 7px; margin-right: 6px; }
     .lb-avatar, .session-chip-avatar { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; background: var(--bg-elevated); border: 1px solid var(--border-subtle); }
+    .session-player-remove { display: inline-grid; width: 24px; height: 24px; flex: 0 0 24px; place-items: center; padding: 0; border: 1px solid rgba(248, 113, 113, .4); border-radius: 50%; background: rgba(127, 29, 29, .25); color: #fca5a5; cursor: pointer; transition: background .18s ease, border-color .18s ease, transform .18s ease; }
+    .session-player-remove:hover { transform: scale(1.08); border-color: #f87171; background: rgba(127, 29, 29, .5); }
+    .session-player-remove:focus-visible { outline: 2px solid #fca5a5; outline-offset: 2px; }
+    .session-player-remove:disabled { cursor: wait; opacity: .55; }
+    .session-player-remove svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
     @keyframes podium-rise { from { opacity: 0; transform: translateY(36px) scale(.93); } to { opacity: 1; transform: translateY(0) scale(1); } }
     @media (prefers-reduced-motion: reduce) {
       .podium-card { animation-duration: .01ms; }
